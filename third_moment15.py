@@ -12,21 +12,28 @@ ROOT = Path(__file__).resolve().parent
 REMOVED = {3, 6, 7, 12, 13}
 
 
-def compute(checker):
+def profile_keys(removed):
     sizes = profiles()
     keys = set()
     mass = 0
     for i, (profile, size) in enumerate(sizes.items()):
-        if i not in REMOVED:
+        if i not in removed:
             continue
         mass += size
         for p in permutations(range(5)):
             key = sum(n << (2 * CELLS.index(tuple(sorted((p[a], p[b])))))
                       for (a, b), n in zip(CELLS, profile))
             keys.add(key)
+    return mass, keys
+
+
+def compute(checker, removed=REMOVED, weights="third-moment-weights.txt", prices=()):
+    mass, keys = profile_keys(removed)
     data = ' '.join(map(str, [len(keys)] + sorted(keys)))
-    data += '\n' + (ROOT / 'third-moment-weights.txt').read_text()
-    result = subprocess.run([checker, '--third-moment'], input=data, text=True,
+    if prices:
+        data += '\n' + ' '.join(map(str, prices))
+    data += '\n' + (ROOT / weights).read_text()
+    result = subprocess.run([checker, '--joint-moment' if prices else '--third-moment'], input=data, text=True,
                             capture_output=True, check=True)
     rows = [tuple(map(int, line.split())) for line in result.stdout.splitlines()]
     if len(rows) != 11 or any(len(row) != 4 for row in rows):

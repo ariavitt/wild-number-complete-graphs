@@ -102,7 +102,8 @@ Counts count(const Factor& a, const Factor& b, ThirdCounts* third, const std::se
 }
 
 int main(int argc, char** argv) {
-    bool moments = argc == 2 && std::string(argv[1]) == "--third-moment";
+    bool joint = argc == 2 && std::string(argv[1]) == "--joint-moment";
+    bool moments = joint || (argc == 2 && std::string(argv[1]) == "--third-moment");
     if (argc != 1 && !moments) throw std::logic_error("unexpected argument");
     std::set<int> keys;
     if (moments) {
@@ -112,6 +113,11 @@ int main(int argc, char** argv) {
             if (!(std::cin >> key)) throw std::logic_error("missing profile key");
             keys.insert(key);
         }
+    }
+    PairPrices prices{};
+    if (joint) {
+        for (int& price : prices)
+            if (!(std::cin >> price)) throw std::logic_error("missing pair-type price");
     }
     std::vector<std::vector<int>> types{{16},{12,4},{10,6},{8,8},{8,4,4},{6,6,4},{4,4,4,4}};
     int minimum = 1401400;
@@ -140,7 +146,7 @@ int main(int argc, char** argv) {
             if (moments) {
                 ThirdCounts third;
                 auto c = count(a, b, &third, keys);
-                third.report(a, b, c.both);
+                third.report(a, b, c.both, joint ? &prices : nullptr);
                 continue;
             }
             auto c = count(a, b, nullptr, keys);

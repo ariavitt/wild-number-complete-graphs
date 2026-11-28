@@ -77,6 +77,29 @@ class Encoding:
                             if color == c and ((mask >> u) ^ (mask >> v)) & 1]
                 self.add(crossing)
 
+    def block_swaps(self, blocks):
+        # Every complete counterexample must defeat these witnesses as well.
+        original = set(cuts(blocks))
+        color_zero = closed_sets([(i, i + 1) for i in range(1, 15, 2)])
+        constrained = 0
+        for i, j in combinations(range(5), 2):
+            for u in range(15):
+                if not blocks[i] >> u & 1:
+                    continue
+                for v in range(15):
+                    if not blocks[j] >> v & 1:
+                        continue
+                    change = (1 << u) | (1 << v)
+                    adjacent = list(blocks)
+                    adjacent[i] ^= change
+                    adjacent[j] ^= change
+                    new_cuts = set(cuts(adjacent))
+                    if color_zero.isdisjoint(new_cuts):
+                        # All original cuts here are already known to be open.
+                        self.add([self.closed_cut(s) for s in sorted(new_cuts - original)])
+                        constrained += 1
+        return constrained
+
     def coloring(self, model):
         selected = set(lit for lit in model if lit > 0)
         colors = [[] for _ in range(15)]
@@ -123,7 +146,9 @@ def main():
         enc = Encoding(solver)
         if args.profile is not None:
             profile = list(profiles())[args.profile]
-            enc.require_unique_failure(representative(profile))
+            blocks = representative(profile)
+            enc.require_unique_failure(blocks)
+            print('One-swap witnesses constrained:', enc.block_swaps(blocks), flush=True)
         models = 0
         blocked = 0
         while True:

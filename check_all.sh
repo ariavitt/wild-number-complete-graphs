@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 export PYTHONDONTWRITEBYTECODE=1
-for check in check_bounds cyclic audit_k13 bound15 k15 check_anchors15 check_recolor15 first_triple check_order5_free check_split15 check_mixed15 near_profiles15 check_third_model15; do
+for check in check_bounds cyclic audit_k13 bound15 k15 check_anchors15 check_recolor15 first_triple check_order5_free check_split15 check_mixed15 near_profiles15 check_stuck15 check_third_model15; do
     echo "Running $check.py"
     python3 "$check.py"
 done
@@ -15,4 +15,7 @@ c++ -O3 -std=c++17 order5.cpp -o "$work/order5"
 c++ -O3 -std=c++17 near15.cpp -o "$work/near15"
 "$work/near15"
 python3 third_moment15.py "$work/near15"
+python3 joint_moment15.py "$work/near15"
+c++ -O3 -std=c++17 swap15.cpp -o "$work/swap15"
+python3 check_swap15.py "$work/swap15"
 python3 verify.py
