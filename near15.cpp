@@ -6,8 +6,21 @@
 #include <stdexcept>
 #include <vector>
 
-using Factor = std::array<int, 16>;
-constexpr int full = (1 << 15) - 1;
+#include "third_moment15.hpp"
+#include <string>
+
+int direct_failures(const Factor& a, const std::set<int>& keys, const Blocks& blocks, const std::array<bool, full+1>& third_closed,
+                    int& selected) {
+    for (int i = 0; i < 5; ++i) {
+        bool failed = third_closed[blocks[i]];
+        for (int j = 0; j < i; ++j) failed |= third_closed[blocks[i] | blocks[j]];
+        if (failed) {
+            selected += keys.count(profile_key(blocks, a));
+            return 1;
+        }
+    }
+    return 0;
+}
 
 std::array<bool, full + 1> closed(const Factor& partner) {
     std::array<bool, full + 1> result{};
@@ -25,12 +38,41 @@ struct Counts {
     int total = 0, first = 0, second = 0, both = 0;
 };
 
-Counts count(const Factor& a, const Factor& b) {
+Counts count(const Factor& a, const Factor& b, ThirdCounts* third, const std::set<int>& keys) {
     auto ca = closed(a), cb = closed(b);
     std::array<int, 5> blocks{};
     Counts counts;
+    Factor example{};
+    std::array<int, 7> sample_edges{};
+    int omitted = -1, direct_all = 0, direct_selected = 0;
+    std::array<bool, full + 1> third_closed{};
+    if (third) {
+        auto complete = [&](auto&& self, int left) -> bool {
+            if (!left) return true;
+            int u = first_vertex(left), rest = left ^ (1 << u);
+            for (int partners = rest; partners; partners &= partners - 1) {
+                int v = first_vertex(partners);
+                if (a[u] == v || b[u] == v) continue;
+                example[u] = v;
+                example[v] = u;
+                if (self(self, rest ^ (1 << v))) return true;
+            }
+            return false;
+        };
+        if (!complete(complete, (1 << 16) - 1)) throw std::logic_error("no sample factor");
+        third_closed = closed(example);
+        omitted = example[15];
+        int pos = 0;
+        for (int u = 0; u < 15; ++u)
+            if (u < example[u] && example[u] < 15)
+                sample_edges[pos++] = (1 << u) | (1 << example[u]);
+    }
     auto visit = [&](auto&& self, int left, int depth, bool bad_a, bool bad_b) -> void {
         if (!left) {
+            if (third && bad_a && bad_b) {
+                third->add(blocks, a, keys);
+                direct_all += direct_failures(a, keys, blocks, third_closed, direct_selected);
+            }
             ++counts.total;
             counts.first += bad_a;
             counts.second += bad_b;
@@ -53,10 +95,24 @@ Counts count(const Factor& a, const Factor& b) {
         }
     };
     visit(visit, full, 0, false, false);
+    if (third && (third->all.failures(sample_edges, omitted) != direct_all ||
+                  third->selected.failures(sample_edges, omitted) != direct_selected))
+        throw std::logic_error("direct cut test differs from inclusion-exclusion");
     return counts;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    bool moments = argc == 2 && std::string(argv[1]) == "--third-moment";
+    if (argc != 1 && !moments) throw std::logic_error("unexpected argument");
+    std::set<int> keys;
+    if (moments) {
+        int n, key;
+        if (!(std::cin >> n) || n <= 0) throw std::logic_error("missing profiles");
+        for (int i = 0; i < n; ++i) {
+            if (!(std::cin >> key)) throw std::logic_error("missing profile key");
+            keys.insert(key);
+        }
+    }
     std::vector<std::vector<int>> types{{16},{12,4},{10,6},{8,8},{8,4,4},{6,6,4},{4,4,4,4}};
     int minimum = 1401400;
     for (const auto& lengths : types) {
@@ -81,7 +137,13 @@ int main() {
                 }
                 offset += length;
             }
-            auto c = count(a,b);
+            if (moments) {
+                ThirdCounts third;
+                auto c = count(a, b, &third, keys);
+                third.report(a, b, c.both);
+                continue;
+            }
+            auto c = count(a, b, nullptr, keys);
             minimum = std::min(minimum, c.both);
             if (c.total != 1401400 || c.first != 191800 || c.first != c.second)
                 throw std::logic_error("partition or marginal mismatch");
@@ -89,6 +151,6 @@ int main() {
             std::cout << "| " << marked << " | " << c.first << " | " << c.both << '\n';
         }
     }
-    if (minimum != 23456)
+    if (!moments && minimum != 23456)
         throw std::logic_error("two-color minimum mismatch");
 }
