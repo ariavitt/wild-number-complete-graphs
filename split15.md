@@ -1,54 +1,54 @@
-# Десять общих рёбер при разбиении на части 7+8
+# Ten common edges when partitioning 7+8
 
-**Утверждение.** Пусть в минимальной правильной раскраске K₁₅ вершины разбиты на части A и B размеров 7 и 8. Пусть каждый цвет либо имеет все рёбра внутри частей, либо имеет все рёбра между частями. Тогда минимум общих рёбер равен 10. Это также верно на K₁₆ с таким же условием для разбиения 8+8. Под общими рёбрами понимается один набор, дающий связный граф при объединении с любым одним цветовым классом. Нижняя граница следует из теоремы 3.4 исходной статьи. Верхняя доказана ниже подсчётом, не требующим компьютерного перебора раскрасок. Статус — рукопись без внешней рецензии. [Исходная статья](https://arxiv.org/html/2610.22142v1)
+**Assertion.** Let the minimum proper coloring of K₁₅ have the vertices divided into parts A and B of sizes 7 and 8. Let each color either have all the edges inside the parts, or have all the edges between the parts. Then the minimum of common edges is 10. This is also true on K₁₆ with the same condition for the 8+8 partition. By common edges we mean one set that gives a connected graph when combined with any one color class. The lower bound follows from Theorem 3.4 of the original paper. The upper one is proved below by calculation, which does not require computer enumeration of colorings. Status: manuscript without external review. [Original article](https://arxiv.org/html/2610.22142v1)
 
-## Выбор первой тройки
+## Choosing the first triple
 
-На K₁₅ каждый цвет занимает семь рёбер. Ровно восемь цветов покрывают 56 рёбер между частями. Остальные семь имеют по три ребра в A и по четыре в B. Внутренние цвета пропускают разные вершины A. Поперечные цвета пропускают разные вершины B. Добавив к A вершину ∞, продолжим каждый поперечный цвет до биекции f из A∪{∞} в B. Для фиксированной вершины аргумента её восемь образов в восьми цветах различны.
+On K₁₅, each color occupies seven edges. Exactly eight colors cover the 56 edges between the parts. The remaining seven have three edges in A and four in B. Internal colors pass through different vertices of A. Transverse colors pass through different vertices of B. By adding a vertex ∞ to A, we extend each crossing color to a bijection f from A∪{∞} to B. For a fixed argument vertex, its eight images in eight colors are different.
 
-Зафиксируем a в A. Для пары Y в B возьмём тройку H={a}∪Y. Назовём множество замкнутым по цвету, если через его разрез не проходит ребро этого цвета. Исключим Y, при которых H замкнута. У внутреннего цвета это возможно только для цвета c₀, пропустившего a, и четырёх пар его паросочетания в B. У поперечного цвета запрещена ровно пара {f(a),f(∞)}. Значит, для каждого a допустимы не менее 28−4−8=16 пар Y.
+Let us fix a in A. For a pair Y in B, take the triple H={a}∪Y. Let us call a set closed in color if no edge of this color crosses its cut. Let us exclude Y for which H is closed. For an internal color, this is possible only for the color c₀, which missed a, and four pairs of its matching in B. For a crossing color, exactly the pair {f(a),f(∞)} is prohibited. This means that for each a at least 28−4−8=16 pairs of Y are allowed.
 
-## Девять возможных соответствий
+## Nine possible assignments
 
-Пусть H допустима. Разобьём A∖{a} на три неупорядоченные пары P₁,P₂,P₃ (15 способов). Выберем три вершины J из B∖Y (20 способов) и обозначим остальную тройку в B через S. Биекция между тремя парами P и тремя вершинами j из J задаёт пять блоков: H, S и три блока P∪{j}. Успешное разбиение даёт десять рёбер, если выбрать внутри каждой тройки два ребра дерева.
+Let H be admissible. Let's split A∖{a} into three unordered pairs P₁,P₂,P₃ (15 ways). Let's choose three vertices J from B∖Y (20 ways) and denote the remaining triple in B by S. The bijection between three pairs P and three vertices j from J defines five blocks: H, S and three blocks P∪{j}. A successful partition yields ten edges if we select two tree edges within each triple.
 
-Проверить нужно пять одиночных блоков и десять объединений двух блоков, поскольку дополнения задают те же разрезы. Замкнутость внутри частей требует чётного числа вершин B. Для поперечного цвета число вершин B замкнутого множества либо совпадает с числом вершин A, либо больше него на единицу. По этим двум правилам S, все P∪{j} и H∪S автоматически допустимы. H проверена при выборе. Оставшиеся возможности перечислены в таблице. Здесь Q=J∖{j}.
+You need to check five single blocks and ten unions of two blocks, since the additions define the same cuts. Closure within the parts requires an even number of vertices B. For a crossing color, the number of vertices B of a closed set either coincides with the number of vertices A or is greater than it by one. By these two rules S, all P∪{j} and H∪S are automatically admissible. H checked when selecting. The remaining options are listed in the table. Here Q=J∖{j}.
 
-| Когда исключается соответствие P ↔ j | Возможный цвет |
+| When the correspondence P ↔ j is excluded | Possible color |
 |---|---|
-| S∪P∪{j} замкнуто | Внутренний, цвета ребра P |
-| ((A∖{a})∖P)∪Q замкнуто | Внутренний, цвета ребра Q |
-| H∪P∪{j} замкнуто | Поперечный, с f({a}∪P)=Y∪{j} |
+| S∪P∪{j} is closed | Internal, rib colors P |
+| ((A∖{a})∖P)∪Q closed | Internal, Q fin colors |
+| H∪P∪{j} is closed | Transverse, with f({a}∪P)=Y∪{j} |
 
-Вторая строка описывает объединение двух **других** парных блоков, поэтому зависит только от одного соответствия. Целевая биекция существует, если её три клетки остаются разрешёнными.
+The second line describes the union of two **other** paired blocks, so it only depends on one match. A target bijection exists if its three cells remain allowed.
 
-## Подсчёт запрещённых клеток
+## Counting forbidden cells
 
-Равномерно выбираем одно из 300 сочетаний разбиения на пары и множества J, затем одну из девяти клеток. Полученная P равномерна среди 15 пар из A∖{a}; независимо от неё Q равномерна среди 15 пар из B∖Y, а j равномерна среди шести вершин B∖Y. Независимость Q и j между собой не требуется.
+We uniformly select one of 300 combinations of partitioning into pairs and sets J, then one of nine cells. The resulting P is uniform among 15 pairs from A∖{a}; regardless of it, Q is uniform among the 15 pairs from B∖Y, and j is uniform among the six vertices of B∖Y. The independence of Q and j from each other is not required.
 
-1. Пусть d — цвет ребра Y. По допустимости H имеем d≠c₀. Для первой строки при цвете P, равном d, внутри B∖Y остаются три ребра этого цвета. При другом цвете остаются два. Четвёрка S∪{j} равна дополнению Q в B∖Y и должна состоять из двух таких рёбер. Для заданной P это даёт соответственно три или один вариант Q. Цвет d встречается на двух из 15 возможных P: он не пропускает a и одно из его трёх рёбер в A исчезает при удалении a. Итого **19/225**.
-2. Для второй строки начнём с Q. Если его цвет c₀, внутри A∖{a} имеются три ребра этого цвета; иначе два. Чтобы четыре вершины дополнения P покрывались им, получаем соответственно три или один вариант P. Цвет c₀ встречается на двух Q, поскольку Y не является его ребром и удаляет концы двух разных рёбер его паросочетания в B. Снова **19/225**.
-3. Для третьей строки считаем пары (P,j) с кратностью по биекциям f. Если f(∞)∈Y, вариантов нет. Оба цвета, у которых f(a)∈Y, удовлетворяют f(∞)∉Y, иначе H была бы замкнута. Каждый из этих двух цветов даёт пять допустимых значений j: исключается f(∞), а P однозначно восстанавливается прообразом. Ещё у четырёх цветов и f(a), и f(∞) лежат вне Y. Для каждого нужно j=f(a), после чего P опять единственна. Получается **14/90** на пару (P,j).
+1. Let d be the color of edge Y. By the admissibility of H we have d≠c₀. For the first row, with color P equal to d, three edges of this color remain inside B∖Y. With a different color, two remain. The quadruple S∪{j} is equal to the complement of Q in B∖Y and must consist of two such edges. For a given P, this gives, respectively, three or one variant of Q. Color d occurs on two of the 15 possible Ps: it does not miss a, and one of its three edges in A disappears when a is removed. Total **19/225**.
+2. For the second row, let's start with Q. If its color is c₀, there are three edges of this color inside A∖{a}; otherwise two. For the four vertices of the complement P to be covered by it, we obtain, respectively, three or one variant of P. The color c₀ occurs on two Qs, since Y is not its edge and removes the ends of two different edges of its matching in B. Again **19/225**.
+3. For the third row, we count pairs (P,j) with multiplicity in bijections f. If f(∞)∈Y, there are no options. Both colors with f(a)∈Y satisfy f(∞)∉Y, otherwise H would be closed. Each of these two colors gives five possible values of j: f(∞) is eliminated, and P is uniquely restored by the preimage. For four more colors, both f(a) and f(∞) lie outside Y. For each, we need j=f(a), after which P is again unique. It turns out **14/90** per pair (P,j).
 
-Суммарное среднее число запретов по девяти клеткам, с кратностями, равно
+The total average number of prohibitions over nine cells, with multiplicities, is equal to
 
     9·(19/225 + 19/225 + 14/90) = 73/25.
 
-Чтобы исключить все шесть биекций, нужны как минимум три запрета, ведь каждая клетка входит лишь в две биекции. Получаем и количественную оценку: из 300·6 вариантов при фиксированных a,Y остаётся не менее 300·(6−2·73/25)=48. Повторный запрет только улучшает эту оценку. Начальная тройка H однозначно определяется готовым разбиением как единственная тройка состава 1A+2B, а S — единственная тройка внутри B. Значит, в каждой такой раскраске имеются **не менее 7·16·48=5376 различных подходящих разбиений**.
+To exclude all six bijections, at least three prohibitions are needed, since each cell is included in only two bijections. We also obtain a quantitative estimate: out of 300·6 options with fixed a,Y, at least 300·(6−2·73/25)=48 remain. The repeated ban only improves this assessment. The initial triple H is uniquely determined by the finished partition as the only triple of composition 1A+2B, and S is the only triple inside B. This means that in each such coloring there are **at least 7·16·48=5376 different suitable partitions**.
 
-В случае K₁₆ удалим одну вершину из первой восьмёрки. Возникнет K₁₅ рассмотренного типа. При возвращении вершины в каждом цвете она присоединяется своим единственным ребром. Это заканчивает доказательство.
+In the case of K₁₆, remove one vertex from the first eight. K₁₅ of the type considered will arise. When returning a vertex in each color, it is joined by its only edge. This completes the proof.
 
-## Проверяемый пример без симметрии
+## Testable example without symmetry
 
-Пример приложен как 15 списков рёбер с указанием части A. Для доказательства отсутствия нетривиальной симметрии достроим каждый цвет на 16 вершинах, присоединив ∞ к пропущенной вершине. Для цвета запишем отсортированный список из 14 профилей длин циклов его объединения с остальными цветами. Все 15 списков в примере различны. Значит, сохраняющая цветовые классы с точностью до перестановки симметрия K₁₅ фиксирует каждый цвет и каждую пропущенную им вершину.
+The example is attached as 15 lists of edges indicating part A. To prove the absence of non-trivial symmetry, we complete each color on 16 vertices by adding ∞ to the missing vertex. For a color, we write a sorted list of 14 profiles of the cycle lengths of its combination with other colors. All 15 lists in the example are different. This means that the K₁₅ symmetry, which preserves color classes up to permutation, fixes each color and each vertex it skips.
 
-Для этой раскраски допустимы 120 первых троек H; всего получено 74 300 успешных разбиений данного типа. Наименьшее число продолжений одной допустимой H равно 574. Для первого якоря проверены напрямую все 1800 вариантов: связность для каждого цвета даёт 684 успеха. Три строки таблицы дали с учётом кратностей 228, 228 и 420 запретов на 300 матрицах. Эти проверки иллюстрируют вывод; его общность следует из подсчёта выше. [Раскраска](split15-example.json) · [Проверка](check_split15.py)
+For this coloring, the first 120 triples of H are allowed; In total, 74,300 successful partitions of this type were obtained. The smallest number of extensions for one valid H is 574. For the first anchor, all 1800 options are tested directly: connectivity for each color gives 684 successes. Three rows of the table were given, taking into account the multiplicities of 228, 228 and 420 prohibitions on 300 matrices. These tests illustrate the conclusion; its generality follows from the calculation above. [Coloring book](split15-example.json) · [Check](check_split15.py)
 
-Из каталога проекта:
+From the project directory:
 
 ```sh
 python3 check_split15.py
 python3 split15.py split15-example.json
 ```
 
-Вход конструктора — объект с массивом `colors` и списком вершин первой части `left`. Допускаются порядки 15 и 16 с нумерацией вершин от нуля. Конструктор возвращает десять рёбер и сам проверяет связность на всём входном графе. [Конструктор](split15.py)
+The input of the constructor is an object with an array `colors` and a list of vertices of the first part `left`. Orders 15 and 16 are allowed, with vertices numbered starting from zero. The constructor returns ten edges and itself checks the connectivity of the entire input graph. [Constructor](split15.py)

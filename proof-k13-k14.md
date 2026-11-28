@@ -1,95 +1,95 @@
-# Девять общих рёбер в любой минимальной правильной раскраске K₁₃ и K₁₄
+# Nine common edges in every minimum proper coloring of K₁₃ and K₁₄
 
-**Статус.** Исследовательская рукопись, 26 ноября 2026 года. Ниже дан аргумент для двух значений порядка графа. Арифметику ключевой оценки можно воспроизвести стандартным Python. Внешнее рецензирование и формальная проверка всего доказательства пока отсутствуют.
+**Status.** Research manuscript, November 26, 2026. The argument covers two graph orders. The arithmetic in the key bound can be reproduced with standard Python. External peer review and formal verification of the full proof are pending.
 
-**Утверждение.** Для любой минимальной правильной раскраски рёбер полного графа на 13 или 14 вершинах существует один набор из девяти рёбер, объединение которого с каждым цветовым классом связно на всех вершинах. Минимальный размер такого набора равен девяти.
+**Claim.** For every minimum proper edge coloring of the complete graph on 13 or 14 vertices, there is a single set of nine edges whose union with each color class is connected and spanning. The minimum size of such a set is nine.
 
-Нижняя граница следует из теоремы 3.4 Dawkins, Nappo, Tong и Zimbizi. Мы используем сведение @aadrianvv к разбиению девяти вершин на тройки. Разделы 2–4 дают достаточное неравенство для такого разбиения и проверяют его для обеих возникающих систем троек. [Исходная статья, гипотеза 6.1](https://arxiv.org/html/2610.22142v1) · [Сведение, леммы 13.0–13.2 и условная теорема 13](https://github.com/1337isnot1337/solved-conjectures/blob/9fdb4ff76156550fbb0562aa3e9967310d95d6ab/results/wild-number-complete-graphs/continuation/attempt3/REPORT.md)
+The lower bound is Theorem 3.4 of Dawkins, Nappo, Tong and Zimbizi. We use @aadrianvv’s reduction to partitioning nine vertices into triples. Sections 2–4 derive a sufficient inequality and verify it for both triple systems that arise. [Original paper, Conjecture 6.1](https://arxiv.org/html/2610.22142v1) · [Reduction, Lemmas 13.0–13.2 and conditional Theorem 13](https://github.com/1337isnot1337/solved-conjectures/blob/9fdb4ff76156550fbb0562aa3e9967310d95d6ab/results/wild-number-complete-graphs/continuation/attempt3/REPORT.md)
 
-## 1. От раскраски к списку плохих троек
+## 1. From a coloring to a list of bad triples
 
-В минимальной правильной раскраске K₁₃ ровно 13 цветов. Каждый цвет — паросочетание из шести рёбер, поскольку 13 паросочетаний размера не более шести покрывают 78 рёбер. В каждой вершине встречаются 12 разных цветов. Назовём цвет по единственной вершине, которую он пропускает.
+A minimum proper coloring of K₁₃ has exactly 13 colors. Each color is a matching of six edges, since 13 matchings of size at most six cover 78 edges. Every vertex sees 12 distinct colors. Name each color after the unique vertex it misses.
 
-Выберем четыре вершины D, все шесть рёбер между которыми разноцветны и для которых число k внутренних рёбер с цветом из D не превосходит единицы. Такой выбор возможен. Одноцветная пара рёбер дисквалифицирует лишь одну четвёрку, так что нерадужных четвёрок не более 13·15 = 195. Сумма k по всем четвёркам равна 78·10 = 780: каждое ребро вместе с вершиной своего цвета входит в десять четвёрок. Четвёрок с k ≥ 2 не более 390, а всего их 715.
+Choose four vertices D such that their six internal edges have distinct colors and at most one of these edges has a color in D. Write k for the number of such edges. To see that this choice is possible, note that a monochromatic pair of edges disqualifies only one four-set. Thus at most 13·15 = 195 four-sets fail to be rainbow. The sum of k over all four-sets is 78·10 = 780, since each edge and the vertex naming its color belong to ten four-sets. At most 390 four-sets have k ≥ 2, and there are 715 four-sets altogether.
 
-Обозначим оставшиеся девять вершин через U. Хотим разбить U на три тройки, затем выбрать дерево внутри каждого из четырёх блоков, включая D. Получим 3+2+2+2 = 9 рёбер. После добавления цвета граф несвязен тогда и только тогда, когда некоторое непустое собственное объединение блоков не пересекает ни одно ребро этого цвета своим разрезом. Такое множество назовём замкнутым по цвету. Замкнутость сохраняется при переходе к дополнению. D не замкнуто: для чётной четвёрки потребовались бы два внутренних ребра того же цвета. Поэтому достаточно исключить для каждой тройки T замкнутость T и замкнутость U ∖ T. Так учитываются все семь разрезов четырёх блоков с точностью до дополнения.
+Let U be the remaining nine vertices. We seek a partition of U into three triples and take a tree inside each of the four blocks, including D. This gives 3+2+2+2 = 9 edges. Adding a color gives a disconnected graph exactly when some nonempty proper union of blocks has no edge of that color across its cut. Call such a set closed under the color. Its complement is also closed. Closure of D would require two internal edges of the same color, since D has even size. It therefore suffices to rule out closure of T and U ∖ T for each triple T. This accounts for all seven cuts up to complementation.
 
-Цвет вершины из U назовём тяжёлым, если он использован внутри D, и лёгким в остальных случаях. Тяжёлых цветов h = 6−k, лёгких ℓ = 3+k. Цветов из D, отсутствующих внутри D, имеется j = 4−k; назовём их обычными цветами из D. Когда k = 1, остаётся один особый цвет из D. Внутри U каждый тяжёлый и каждый обычный цвет из D занимает три ребра, лёгкий — два, особый — четыре. Действительно, если цвет имеет q рёбер внутри D, то внутри U у него 2 + 𝟙[вершина цвета лежит в D] + q рёбер, что следует подсчётом его шести рёбер по обе стороны разреза.
+Call a color named by a vertex in U heavy if it occurs inside D, and light otherwise. There are h = 6−k heavy colors and ℓ = 3+k light colors. Call the j = 4−k colors named in D and absent from its internal edges ordinary D-colors. When k = 1, there is one exceptional D-color. Inside U each heavy color and each ordinary D-color has three edges, each light color has two, and the exceptional color has four. Indeed, if a color has q edges inside D, counting its six edges on both sides of the cut gives 2 + 𝟙[its naming vertex lies in D] + q edges inside U.
 
-Составим **список с возможными повторениями**.
+Form a **list with multiplicities**.
 
-- Для каждого цвета u из U и каждого его ребра xy внутри U включим {u,x,y}. Так в точности получается замкнутая тройка: по нечётности она должна содержать пропущенную цветом вершину.
-- Для каждого тяжёлого цвета и каждого обычного цвета из D включим тройку вершин U, пропущенных его тремя рёбрами внутри U. Дополнение тройки в U тогда состоит из трёх рёбер этого цвета.
-- При k = 1 пусть w — единственная вершина U, пропущенная четырьмя рёбрами особого цвета в U. Для каждого такого ребра xy включим {w,x,y}. Так перечисляются оставшиеся случаи, когда U ∖ T состоит из трёх рёбер одного цвета.
+- For each color u in U and each of its edges xy inside U, include {u,x,y}. This describes exactly the closed triples, since parity forces a closed triple to contain the omitted vertex.
+- For each heavy color and each ordinary D-color, include the three vertices of U missed by its three edges inside U. The complement of that triple in U consists of three edges of the color.
+- When k = 1, let w be the unique vertex missed by the four edges of the exceptional color in U. For each such edge xy include {w,x,y}. This accounts for the remaining cases in which U ∖ T consists of three edges of one color.
 
-Второй и третий пункты исчерпывают замкнутые шестёрки: по чётности в них нет пропущенной данным цветом вершины, а значит они покрыты тремя его рёбрами. Длина списка M равна 34 при k = 0 и 35 при k = 1. Обозначим семейство его различных троек через B и положим b = |B|. Достаточно найти разбиение U на три тройки вне B.
+The last two rules exhaust the closed six-sets. By parity they omit the vertex missed by the color, so three of its edges cover them. The list length M is 34 when k = 0 and 35 when k = 1. Let B be the family of distinct triples on the list and put b = |B|. It suffices to partition U into three triples outside B.
 
-## 2. Необходимое условие, чтобы B встретило каждое разбиение
+## 2. A necessary condition for B to meet every partition
 
-Обозначим через dᵢ число различных троек B, содержащих i, через cᵢⱼ число троек B, содержащих пару i,j, через P число неупорядоченных пар непересекающихся троек B. Если каждое разбиение встречает B, то b ≥ 28: всего 280 разбиений, и любая тройка участвует ровно в десяти.
+Let dᵢ count the distinct triples in B containing i, let cᵢⱼ count those containing the pair i,j, and let P count unordered pairs of disjoint triples in B. If every partition meets B, then b ≥ 28, since there are 280 partitions and each triple belongs to exactly ten.
 
-Зафиксируем тройку вне B. Шесть оставшихся вершин допускают десять разбиений на две тройки; все двадцать троек этих пар различны. В каждой паре должна быть тройка B. Суммируя по тройкам вне B, получаем 20b − 2P ≥ 10(84−b), поскольку у любой тройки ровно 20 непересекающихся с ней троек. Следовательно,
+Fix a triple outside B. The remaining six vertices admit ten partitions into two triples, with all twenty triples distinct. Each pair must include a member of B. Summing over triples outside B gives 20b − 2P ≥ 10(84−b), since each triple is disjoint from exactly 20 triples. Hence
 
     2P ≤ 30b − 840.                                             (1)
 
-Включение-исключение для упорядоченных пар различных троек даёт точное тождество
+Inclusion–exclusion for ordered pairs of distinct triples gives the identity
 
     2P = b² − b − Σᵢ dᵢ² + Σᵢ<ⱼ cᵢⱼ².
 
-Действительно, пары пересекающихся троек вычитаются по общим вершинам, а пары с двумя общими вершинами один раз возвращаются. Чтобы оценить последнее слагаемое, положим fᵢ = dᵢ−b/3 и yᵢⱼ = cᵢⱼ−b/12. Тогда Σfᵢ = 0 и Σⱼ≠ᵢ yᵢⱼ = 2fᵢ. Отсюда Σᵢ<ⱼ yᵢⱼ(fᵢ+fⱼ) = 2Σfᵢ² и Σᵢ<ⱼ(fᵢ+fⱼ)² = 7Σfᵢ². По Коши–Буняковскому Σyᵢⱼ² ≥ (4/7)Σfᵢ², включая случай f = 0. Подстановка средних даёт
+Indeed, intersecting pairs are subtracted once per common vertex, and pairs sharing two vertices are added back once. To bound the last term, put fᵢ = dᵢ−b/3 and yᵢⱼ = cᵢⱼ−b/12. Then Σfᵢ = 0 and Σⱼ≠ᵢ yᵢⱼ = 2fᵢ. Thus Σᵢ<ⱼ yᵢⱼ(fᵢ+fⱼ) = 2Σfᵢ² and Σᵢ<ⱼ(fᵢ+fⱼ)² = 7Σfᵢ². Cauchy–Schwarz gives Σyᵢⱼ² ≥ (4/7)Σfᵢ², including the case f = 0. Substituting the means gives
 
     28·(2P) ≥ 19b² − 28b − 12Σᵢ dᵢ².
 
-Совместно с (1) это даёт **необходимое условие блокировки всех разбиений**
+Together with (1), this gives a **necessary condition for blocking all partitions**:
 
     19b² − 868b + 23520 − 12Σᵢ dᵢ² ≤ 0.                       (2)
 
-## 3. Верхняя оценка суммы квадратов до удаления повторов
+## 3. Bounding the sum of squares before removing duplicates
 
-Пусть sᵢ — число вхождений i в полный список длины M, aᵢ — её степень в рёбрах лёгких цветов внутри U, cᵢ — её степень в рёбрах обычных цветов из D внутри U. Здесь cᵢ с одним индексом относится к цветам; cᵢⱼ в §2 относилось к парам вершин. Положим mᵢ = 3 для тяжёлой вершины и 2 для лёгкой. Подсчёт по трём пунктам списка даёт
+Let sᵢ count occurrences of i in the full list of length M. Let aᵢ and cᵢ be its degrees in the edges inside U of light colors and ordinary D-colors, respectively. Here cᵢ refers to colors, whereas cᵢⱼ in §2 refers to vertex pairs. Put mᵢ = 3 for a heavy vertex and 2 for a light vertex. Counting the three contributions to the list gives
 
     k = 0:   sᵢ = mᵢ + 10 + aᵢ − cᵢ,
     k = 1:   sᵢ = mᵢ +  9 + aᵢ − cᵢ + 3·𝟙[i = w].
 
-Для проверки формулы обозначим через tᵢ степень в рёбрах тяжёлых цветов. Первый пункт даёт mᵢ+tᵢ+aᵢ вхождений. Второй даёт h−tᵢ+j−cᵢ. Третий при k = 1 даёт одно вхождение в обычной вершине и четыре в w. В частности, всегда sᵢ ≥ 8.
+To verify the formula, let tᵢ be the degree in heavy-colored edges. The first rule contributes mᵢ+tᵢ+aᵢ occurrences. The second contributes h−tᵢ+j−cᵢ. When k = 1, the third contributes one occurrence at each vertex other than w and four at w. In particular, sᵢ ≥ 8 throughout.
 
-Суммарно Σaᵢ = 4ℓ и Σcᵢ = 6j. Для k = 1 не более двух вершин имеют aᵢ = 4. Действительно, все лёгкие цвета вместе дают восемь рёбер простого графа. Сумма степеней любых трёх вершин в нём не больше 8+3 = 11, поскольку лишь три ребра могут быть посчитаны дважды. При k = 0 величина aᵢ вообще не превосходит 3.
+We have Σaᵢ = 4ℓ and Σcᵢ = 6j. For k = 1 at most two vertices have aᵢ = 4. Indeed, the light colors together form eight edges of a simple graph. The sum of the degrees of any three vertices is at most 8+3 = 11, since at most three edges can be counted twice. For k = 0 we always have aᵢ ≤ 3.
 
-Ниже приведены целочисленные коэффициенты для поточечной оценки
+The following integer coefficients give the pointwise bound
 
     sᵢ² ≤ Aᵢ + 21aᵢ − βcᵢ + λ·𝟙[aᵢ = 4].                      (3)
 
-| Случай | A лёгкой, кроме w | A тяжёлой, кроме w | A вершины w | β | λ | Сумма правых частей, не более |
+| Case | A for light vertices other than w | A for heavy vertices other than w | A for w | β | λ | Upper bound on the sum of right-hand sides |
 |---|---:|---:|---:|---:|---:|---:|
 | k = 0 | 176 | 193 | — | 28 | 0 | 1266 |
-| k = 1, w тяжёлая | 145 | 162 | 267 | 27 | 10 | 1365 |
-| k = 1, w лёгкая | 151 | 168 | 226 | 29 | 4 | 1341 |
+| k = 1, w heavy | 145 | 162 | 267 | 27 | 10 | 1365 |
+| k = 1, w light | 151 | 168 | 226 | 29 | 4 | 1341 |
 
-Каждая строка (3) проверяется подстановкой двух малых целых. Их диапазоны следуют из того, что в вершине восемь рёбер, по одному на цвет, а собственный цвет пропущен. Именно, при e = 𝟙[k = 1 и i ≠ w] имеем
+Each row of (3) can be checked by substituting two small integers. Their ranges follow because each vertex has eight incident edges in U, at most one per color, and misses its own color. With e = 𝟙[k = 1 and i ≠ w], we have
 
-    0 ≤ aᵢ ≤ ℓ − 𝟙[i лёгкая],     0 ≤ cᵢ ≤ j,
-    0 ≤ 8 − aᵢ − cᵢ − e ≤ h − 𝟙[i тяжёлая].
+    0 ≤ aᵢ ≤ ℓ − 𝟙[i is light],     0 ≤ cᵢ ≤ j,
+    0 ≤ 8 − aᵢ − cᵢ − e ≤ h − 𝟙[i is heavy].
 
-В строке с тяжёлой w равенство 1365 невозможно. Для равенства должны иметься ровно две вершины с aᵢ = 4, и (3) должно быть точным во всех вершинах. Подстановка в (3) оставляет для лёгкой вершины только (a,c) = (0,3), для w только (4,0), а для прочей тяжёлой только (0,3), (3,0), (3,3), (4,0). После двух значений 4 остальные a кратны трём, хотя сумма оставшихся равна 16−8 = 8. Более того, Σsᵢ² имеет ту же чётность, что Σsᵢ = 105. Получены верхние границы Q для Σsᵢ²: **1266, 1363, 1341** соответственно. [Прямая проверка таблицы и отдельная максимизация по профилям степеней](check_bounds.py)
+In the row with w heavy, equality at 1365 is impossible. It would require exactly two vertices with aᵢ = 4 and equality in (3) at every vertex. Substitution in (3) leaves only (a,c) = (0,3) for a light vertex, only (4,0) for w, and only (0,3), (3,0), (3,3), (4,0) for any other heavy vertex. After the two 4s, the remaining values of a would be multiples of three but would sum to 16−8 = 8. Moreover, Σsᵢ² has the same parity as Σsᵢ = 105. The resulting upper bounds Q on Σsᵢ² are **1266, 1363, 1341**, respectively. [Direct table check and separate maximization over degree profiles](check_bounds.py)
 
-## 4. Удаление повторов и заключение
+## 4. Removing duplicates and concluding the proof
 
-Пусть r = M−b. Если b < 28, разбиение вне B уже существует по подсчёту в §2. Иначе 0 ≤ r ≤ M−28 ≤ 7. Удаляя r лишних троек, теряем zᵢ = sᵢ−dᵢ вхождений в вершине i, причём Σzᵢ = 3r и каждое zᵢ ≤ r. Из sᵢ ≥ 8 получаем
+Put r = M−b. If b < 28, the count in §2 already guarantees a partition outside B. Otherwise 0 ≤ r ≤ M−28 ≤ 7. Removing r duplicate triples removes zᵢ = sᵢ−dᵢ occurrences at vertex i, with Σzᵢ = 3r and zᵢ ≤ r for each i. Since sᵢ ≥ 8, we get
 
     Σ(sᵢ² − dᵢ²) = Σ zᵢ(2sᵢ − zᵢ) ≥ 3r(16−r).
 
-Поэтому левая часть (2) не меньше
+Hence the left-hand side of (2) is at least
 
     F(r) = 19(M−r)² − 868(M−r) + 23520 − 12[Q − 3r(16−r)].
 
-Коэффициент при r² равен −17. Достаточно проверить оба конца отрезка.
+The coefficient of r² is −17, so it suffices to check the two endpoints.
 
-| Случай | M | Q | F(0) | F(M−28) |
+| Case | M | Q | F(0) | F(M−28) |
 |---|---:|---:|---:|---:|
 | k = 0 | 34 | 1266 | 780 | 1080 |
-| k = 1, w тяжёлая | 35 | 1363 | 59 | 24 |
-| k = 1, w лёгкая | 35 | 1341 | 323 | 288 |
+| k = 1, w heavy | 35 | 1363 | 59 | 24 |
+| k = 1, w light | 35 | 1341 | 323 | 288 |
 
-Значения положительны во всех случаях. Это противоречит (2) и доказывает существование трёх подходящих троек при любой допустимой раскраске. Деревья на этих тройках и на D дают требуемые девять рёбер K₁₃.
+The values are positive in every case, contradicting (2). Thus every admissible coloring has three suitable triples. Trees on these triples and on D give the required nine edges of K₁₃.
 
-В минимальной правильной раскраске K₁₄ каждый из 13 цветов — совершенное паросочетание. Удалим одну вершину. На K₁₃ остаётся минимальная правильная раскраска, и выбираются девять общих рёбер. Для каждого цвета его ребро в удалённой вершине присоединяет её обратно к связному графу. Нижняя граница исходной статьи для обоих порядков равна ⌊4·7/3⌋ = 9. Это завершает аргумент.
+In a minimum proper coloring of K₁₄, each of the 13 colors is a perfect matching. Delete a vertex. The remaining K₁₃ has a minimum proper coloring, for which we can choose nine common edges. Each color attaches the deleted vertex to the connected graph by its incident edge. The lower bound in the original paper for both orders is ⌊4·7/3⌋ = 9. This completes the argument.

@@ -1,19 +1,19 @@
-# Девять случаев для поиска контрпримера на K₁₅
+# Nine cases to find a counterexample on K₁₅
 
-Для любой минимальной правильной раскраски K₁₅ хотя бы **89 440** разбиений на пять троек дают связность с 14 или 15 цветами. Если полного свидетеля нет, по крайней мере **235 317** разбиений дают связность ровно с 14 цветами. Хотя бы у **25 622** из них единственный неудачный цвет имеет один из типов **0, 1, 2, 4, 5, 8, 9, 10, 11**. Следовательно, для опровержения существования контрпримера достаточно исключить эти девять случаев. Общая достижимость всех 15 цветов остаётся открытой в проекте. [Определения типов и критерий пяти троек](near15.md)
+For any minimum proper coloring of K₁₅, at least **89,440** partitions into five triples give a connection with 14 or 15 colors. If there is no complete witness, at least **235317** partitions give a connection with exactly 14 colors. For at least **25622** of them, the only unsuccessful color is one of the types **0, 1, 2, 4, 5, 8, 9, 10, 11**. Therefore, to disprove the existence of a counterexample, it is sufficient to exclude these nine cases. The general reachability of all 15 colors remains open in the project. [Definitions of types and criterion of five triples](near15.md)
 
-## Какие величины подсчитываются
+## What quantities are calculated
 
-Пусть X — число неудачных цветов в разбиении, N = 1 401 400 — число разбиений. Все суммы ниже берутся по разбиениям без нормировки. Из предыдущего подсчёта ΣX = 15 · 191 800. Для фиксированной **упорядоченной** пары цветов a,b программа вычисляет четыре целых числа:
+Let X be the number of unsuccessful colors in the split, N = 1401400 be the number of splits. All sums below are taken by partitions without normalization. From the previous calculation ΣX = 15 191800. For a fixed **ordered** pair of colors a,b, the program calculates four integers:
 
-- B — число разбиений, неудачных для обоих цветов;
-- U — верхняя граница суммы по остальным 13 цветам c чисел разбиений, неудачных для a,b,c;
-- R — тот же счёт, что B, с условием, что тип цвета a принадлежит множеству D = {3,6,7,12,13};
-- V — верхняя граница, аналогичная U, с тем же условием на a.
+- B is the number of splits that failed for both colors;
+- U is the upper limit of the sum over the remaining 13 colors c of the numbers of partitions that were unsuccessful for a, b, c;
+- R - the same count as B, with the condition that the type of color a belongs to the set D = {3,6,7,12,13};
+- V is an upper bound similar to U, with the same condition on a.
 
-Для двух помеченных цветов возможны 11 типов: их задают длины чередующихся циклов после добавления вершины и длина цикла этой вершины. Таблица воспроизводится целиком. В каждом типе цвет a — первый цвет построенного представителя.
+For the two marked colors, 11 types are possible: they are specified by the lengths of alternating cycles after adding a vertex and the length of the cycle of this vertex. The table is reproduced in its entirety. In each type, color a is the first color of the constructed representative.
 
-| Циклы | Отмеченный | B | U | R | V |
+| Cycles | Marked | B | U | R | V |
 |---|---:|---:|---:|---:|---:|
 | 16 | 16 | 23488 | 69678 | 2216 | 8511 |
 | 12,4 | 4 | 33772 | 100884 | 3412 | 10852 |
@@ -27,51 +27,51 @@
 | 6,6,4 | 6 | 25288 | 71748 | 2632 | 12691 |
 | 4,4,4,4 | 4 | 34600 | 96240 | 3976 | 11368 |
 
-## Как проверить третий цвет
+## How to check the third color
 
-Перечислим все разбиения, неудачные для a и b. Для каждого запишем частоты всех блоков и объединений двух блоков. Также запишем частоты совместного появления блока T и непересекающейся с ним пары блоков с объединением S. Второй набор частот использует только разбиения, где a имеет тип из D.
+Let us list all partitions that fail for a and b. For each, we write down the frequencies of all blocks and combinations of two blocks. We also write down the frequencies of the co-occurrence of block T and a disjoint pair of blocks with the union S. The second set of frequencies uses only partitions where a is of type D.
 
-Переберём каждое совершенное паросочетание c, не использующее рёбер a,b в K₁₆. После удаления отмеченной вершины у c есть пропущенная точка и семь рёбер. Замкнутая тройка состоит из этой точки и одного ребра; замкнутая шестёрка — из трёх рёбер. Сумма соответствующих частот считает неудачи с кратностями. В одном разбиении возможны ровно 0, 1 или 3 замкнутых разреза из рассматриваемых пятнадцати:
+Let's look at every perfect matching c that does not use edges a,b in K₁₆. After removing the marked vertex, c has a missing point and seven edges. A closed triple consists of this point and one edge; closed six - made of three edges. The sum of the corresponding frequencies counts the failures with multiples. In one partition, exactly 0, 1 or 3 closed cuts out of the fifteen considered are possible:
 
-- Две замкнутые тройки невозможны: обе содержали бы пропущенную точку.
-- Два разных замкнутых объединения пар блоков не могут пересекаться по одному блоку. Пересечение было бы замкнутой тройкой, хотя обе шестёрки целиком покрыты парами и не содержат пропущенную точку. Две непересекающиеся замкнутые шестёрки оставляют замкнутую тройку.
-- При замкнутой тройке и замкнутой шестёрке они не пересекаются, и оставшаяся шестёрка тоже замкнута.
+- Two closed triples are impossible: both would contain a missing point.
+- Two different closed unions of block pairs cannot intersect on the same block. The intersection would be a closed triple, although both six-sets are entirely covered in pairs and do not contain the missing point. Two disjoint closed six-sets leave a closed triple.
+- With a closed triple and a closed six, they do not intersect, and the remaining six is also closed.
 
-Поэтому из суммы частот вычитаем по две единицы за каждое разбиение с тремя замкнутыми разрезами. Для этого выбираем одно ребро на тройку и делим оставшиеся шесть рёбер на две группы по три без учёта порядка. Получаем точное число s(c) неудач для трёх цветов, а из второго набора частот — точное число r(c) с ограничением типа. Для одного c каждого типа пары программа независимо сверяет оба числа с прямым испытанием разрезов. [Подсчёт](third_moment15.hpp) · [Прямая проверка](near15.cpp)
+Therefore, from the sum of frequencies we subtract two units for each partition with three closed cuts. To do this, we select one edge per triple and divide the remaining six edges into two groups of three without taking into account the order. We get the exact number s(c) of failures for three colors, and from the second set of frequencies we get the exact number r(c) with a type constraint. For one c of each pair type, the program independently checks both numbers against direct cut testing. [Counting](third_moment15.hpp) · [Direct check](near15.cpp)
 
-Для V складываем для каждой из 13 возможных пропущенных точек максимум r(c): в полной раскраске такая точка встречается ровно один раз. Для U используем целые веса w(e) рёбер K₁₆. Полным перебором вычисляем h = max(0, max_c (8s(c) − Σ_{e∈c} w(e))). Оставшиеся 13 цветов покрывают каждое ребро вне a,b ровно один раз. Следовательно, U можно взять равным целой части от (Σ_{e вне a,b} w(e) + 13h) / 8. Подбор весов использовал линейное программирование, а проверка каждого неравенства и итогов использует только целые числа и рациональные дроби. [Веса в лексикографическом порядке рёбер](third-moment-weights.txt)
+For V, we add up the maximum r(c) for each of the 13 possible missing points: in the complete coloring such a point occurs exactly once. For U we use integer weights w(e) of the edges K₁₆. By exhaustive search we calculate h = max(0, max_c (8s(c) − Σ_{e∈c} w(e))). The remaining 13 colors cover each edge outside a,b exactly once. Therefore, U can be taken to be equal to the integer part of (Σ_{e outside a,b} w(e) + 13h) / 8. The selection of the weights used linear programming, and the testing of each inequality and totals uses only integers and rational fractions. [Weights in lexicographic order of edges](third-moment-weights.txt)
 
-## Кубическое неравенство
+## Cubic inequality
 
-Пусть Fₖ(x) = (2−x)(x−k)(x−k−1). При целом x ≥ 2 и целом k ≥ 2 имеем Fₖ(x) ≤ 0. При x = 0 значение равно 2k(k+1), при x = 1 — k(k−1). Разложение по убывающим факториалам даёт
+Let Fₖ(x) = (2−x)(x−k)(x−k−1). For integer x ≥ 2 and integer k ≥ 2, we have Fₖ(x) ≤ 0. For x = 0, the value is 2k(k+1), for x = 1, k(k−1). Expansion into decreasing factorials gives
 
     Σ Fₖ(X) ≥ 2k(k+1)N − k(k+3)ΣX + Σ_(a,b) (2kB − U).
 
-Действительно, ΣX(X−1) = Σ B, а ΣX(X−1)(X−2) ≤ Σ U. При k = 8 заменяем каждое из 210 слагаемых минимумом по таблице и делим на 144. Округление вверх даёт 89 440. При отсутствии полного свидетеля деление аналогичной оценки при k = 7 на 42 даёт 235 317.
+Indeed, ΣX(X−1) = Σ B, and ΣX(X−1)(X−2) ≤ Σ U. For k = 8, we replace each of the 210 terms with the minimum from the table and divide by 144. Rounding up gives 89,440. In the absence of a complete witness, dividing a similar estimate for k = 7 by 42 gives 235317.
 
-## Как исключить пять типов из обязательного поиска
+## How to exclude five types from required searches
 
-Рассмотрим отмеченные неудачи (разбиение, цвет a типа из D). Их всего T = 15 · 20 440 = 306 600 по подсчёту профилей. Пусть Z = X−1 для каждой отмеченной неудачи. Первая сумма Σ Z равна сумме R по парам, вторая сумма Σ Z(Z−1) не превосходит суммы V. Для целого z ≥ 0
+Consider the marked failures (partition, color a of type from D). There are a total of T = 15 · 20440 = 306600 by counting profiles. Let Z = X−1 for each marked failure. The first sum Σ Z is equal to the sum R over pairs, the second sum Σ Z(Z−1) does not exceed the sum V. For an integer z ≥ 0
 
     1[z ≥ 1] ≥ (8z − z(z−1)) / 20.
 
-При z ≥ 1 разность равна (z−4)(z−5)/20. Таким образом, отмеченных неудач с Z = 0 не более T − Σ_(a,b)(8R−V)/20. При отсутствии полного свидетеля вычтем эту оценку из нижней границы Σ F₇(X)/42 для числа разбиений с X = 1. Число разбиений с единственной неудачей вне D тогда не меньше
+For z ≥ 1, the difference is (z−4)(z−5)/20. Thus, the noted failures with Z = 0 are no more than T − Σ_(a,b)(8R−V)/20. In the absence of a complete witness, we subtract this estimate from the lower bound Σ F₇(X)/42 for the number of partitions with X = 1. The number of partitions with a single failure outside D is then at least
 
     (112N − 70ΣX)/42 − T + 210 · min[(14B−U)/42 + (8R−V)/20].
 
-Минимум берётся по одной строке сразу для всех четырёх коэффициентов. Правая часть равна 153 727/6, что после округления вверх даёт 25 622. Случаи могут пересекаться по раскраскам: утверждение гарантирует выбор разбиения вне D в каждом предполагаемом контрпримере.
+The minimum is taken in one line for all four coefficients at once. The right-hand side is 153727/6, which after rounding up gives 25622. The cases can overlap in colorings: the statement guarantees that a partition outside D will be chosen in every putative counterexample.
 
-Проверка чисел из корня репозитория:
+Checking numbers from the repository root:
 
 ```sh
 c++ -O3 -std=c++17 near15.cpp -o /tmp/wild-near15
 python3 third_moment15.py /tmp/wild-near15
 ```
 
-## Что могут установить точные вероятности для трёх цветов
+## What exact three-color probabilities can establish
 
-Возьмём последний циклический представитель в архиве (индекс 86 при нумерации с нуля). Исчерпывающий подсчёт даёт ровно 103 452 разбиения, удачных для всех цветов. Построим для сравнения другое вероятностное распределение на множествах неудачных цветов. Его носитель состоит только из **непустых** множеств. При этом для каждого из 15 цветов, каждой из 105 пар и каждой из 455 троек вероятность их совместной неудачи совпадает с вероятностью у этой конкретной раскраски.
+Let's take the last cyclic representative in the archive (index 86 when numbered from scratch). An exhaustive count gives exactly 103452 splits that are successful for all colors. For comparison, let us construct another probability distribution on the sets of unsuccessful colors. Its support consists only of **non-empty** sets. Moreover, for each of the 15 colors, each of the 105 pairs and each of the 455 triples, the probability of their joint failure coincides with the probability of this particular coloring.
 
-Сертификат содержит 40 орбит под циклическим сдвигом цветовых меток. Каждая запись задаёт битовую маску и положительный рациональный вес для **каждого различного множества** в её орбите. Для получения вероятностей все веса делятся на 1 401 400. Проверка перечисляет графовые разбиения и независимо суммирует веса синтетического распределения. Для всех 575 непустых наборов до размера три, а также для полной массы, равенства проверяются точно.
+The certificate contains 40 orbits under the cyclic shift of color marks. Each entry specifies a bitmask and a positive rational weight for **each distinct set** in its orbit. To obtain the probabilities, all weights are divided by 1401400. The test enumerates the graph partitions and independently sums the weights of the synthetic distribution. For all 575 non-empty sets up to size three, as well as for the total mass, the equalities are checked exactly.
 
-Таким образом, даже полная таблица вероятностей совместных неудач до третьего порядка допускает распределение с нулевой вероятностью полного успеха там, где в графе имеется положительная вероятность. Для общего доказательства по этой таблице понадобятся дополнительные ограничения, например на реализуемость распределения разбиениями графа. Синтетическое распределение не предъявляет раскраску-контрпример. [Сертификат](third-moment-model.json) · [Независимая проверка](check_third_model15.py)
+Thus, even a complete table of probabilities of joint failures up to the third order admits a distribution with a zero probability of complete success where there is a positive probability in the graph. For a general proof using this table, additional restrictions will be needed, for example on the realizability of the distribution by partitions of the graph. The synthetic distribution does not provide a counterexample coloring. [Certificate](third-moment-model.json) · [Independent verification](check_third_model15.py)

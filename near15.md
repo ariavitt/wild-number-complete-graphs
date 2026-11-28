@@ -1,16 +1,16 @@
-# Десять рёбер для четырнадцати цветов из пятнадцати
+# Ten edges for fourteen colors out of fifteen
 
-**Утверждение.** В любой минимальной правильной раскраске K₁₅ имеется не менее 31 192 разбиений на пять троек, для которых десять рёбер деревьев внутри троек дают связный граф с каждым из хотя бы 14 цветов. То же верно для K₁₆ после удаления любой заранее заданной вершины и возвращения её в граф. Симметрия раскраски произвольна.
+**Proposition.** In any minimum proper coloring of K₁₅ there are at least 31192 partitions into five triples for which ten tree edges inside the triples give a connected graph with each of at least 14 colors. The same is true for K₁₆ after removing any predefined vertex and returning it to the graph. The symmetry of the coloring is arbitrary.
 
-## Подсчёт для пары цветов
+## Counting for a pair of colors
 
-Берём равновероятное неупорядоченное разбиение 15 вершин на пять троек. Всего N = 15! / ((3!)⁵ · 5!) = 1 401 400 разбиений. Пусть X — число цветов, с которыми пять деревьев дают несвязный граф. После стягивания деревьев граф имеет пять вершин. Несвязность равносильна наличию замкнутой тройки или замкнутого объединения двух троек, поскольку меньшая сторона некоторого разреза имеет не более двух блоков. Замкнутость по цвету означает, что ни одно его ребро не выходит из множества.
+We take an equally probable unordered partition of 15 vertices into five triples. Total N = 15! / ((3!)⁵ · 5!) = 1401400 partitions. Let X be the number of colors with which five trees produce a disconnected graph. After contracting the trees, the graph has five vertices. Disconnection is equivalent to having a closed triple or a closed union of two triples, since the smaller side of a cut has at most two blocks. Closedness in color means that none of its edges comes out of the set.
 
-Дополним каждый цвет до совершенного паросочетания на 16 вершинах, соединив новую вершину с пропущенной. Два цвета образуют набор чередующихся чётных циклов длины не менее четырёх. Для подсчёта совместных неудач достаточно знать длины циклов и длину цикла отмеченной новой вершины. Действительно, циклы равной длины можно переставлять, а при отображении отмеченного цикла можно выбрать направление, которое совмещает цвета на первом ребре. Затем удаляем отмеченную вершину.
+Let's complete each color to a perfect matching on 16 vertices by connecting the new vertex with the missing one. The two colors form a set of alternating even cycles of length at least four. To count joint failures, it is enough to know the lengths of the cycles and the cycle length of the marked new vertex. Indeed, cycles of equal length can be rearranged, and when displaying a marked cycle, you can choose a direction that matches the colors on the first edge. Then we delete the marked vertex.
 
-Для одного цвета число неудач равно 191 800. В таблице указано число разбиений, неудачных для обоих цветов. Столбцы с несколькими значениями соответствуют друг другу слева направо.
+For one color, the number of failures is 191800. The table shows the number of splits that failed for both colors. Columns with multiple values correspond to each other from left to right.
 
-| Длины циклов | Длина отмеченного цикла | Совместные неудачи |
+| Cycle lengths | Marked cycle length | Joint failures |
 | --- | --- | --- |
 | 16 | 16 | 23 488 |
 | 12, 4 | 4, 12 | 33 772, 23 772 |
@@ -20,31 +20,31 @@
 | 6, 6, 4 | 4, 6 | 36 748, 25 288 |
 | 4, 4, 4, 4 | 4 | 34 600 |
 
-Это конечный перебор всех типов: после деления длин на два получаются все разбиения восьми на части от двух. Проверка выбирает для наименьшей оставшейся вершины двух партнёров, повторяет выбор и испытывает все одно- и двухблочные разрезы. Такое правило посещает каждое разбиение ровно один раз. При проверке разрезов ребро к удалённой вершине пропускается. [Код полного перебора](near15.cpp)
+This is a finite enumeration of all types: after dividing the lengths by two, we get all partitions of eight into parts of size at least two. The test selects two partners for the smallest remaining vertex, repeats the selection, and tests all one- and two-block cuts. This rule visits each partition exactly once. When checking cuts, the edge to the deleted vertex is skipped. [Brute force code](near15.cpp)
 
-## Оценка для всех пятнадцати цветов
+## Bound for all fifteen colors
 
-При суммировании по всем разбиениям получаем ΣX = 15 · 191 800. В сумме ΣX(X−1) учитываются упорядоченные пары разных цветов, откуда ΣX(X−1) ≥ 15 · 14 · 23 456. Следовательно,
+When summing over all partitions, we obtain ΣX = 15 191800. The sum ΣX(X−1) takes into account ordered pairs of different colors, whence ΣX(X−1) ≥ 15 14 23456. Consequently,
 
     Σ (X−2)(X−15) ≥ 210 · 23 456 − 16 · 15 · 191 800 + 30N = 935 760.
 
-При 2 ≤ X ≤ 15 слагаемое неположительно. При X = 0 оно равно 30, при X = 1 равно 14. Поэтому для чисел разбиений N₀ и N₁ с соответствующими значениями X имеем 30N₀ + 14N₁ ≥ 935 760. Это даёт N₀ + N₁ ≥ 31 192. Если раскраска вообще не допускает полного свидетеля, у неё **не менее 66 840 разбиений с единственным неудачным цветом**. Для K₁₆ у каждого цвета одно ребро присоединяет возвращённую вершину к остальным, что сохраняет связность каждого из успешных цветов.
+For 2 ≤ X ≤ 15 the term is non-positive. For X = 0 it is 30, for X = 1 it is 14. Therefore, for the partition numbers N₀ and N₁ with the corresponding values of X we have 30N₀ + 14N₁ ≥ 935760. This gives N₀ + N₁ ≥ 31192. If the coloring does not admit a complete witness at all, it has **at least 66840 splits with a single unsuccessful color**. For K₁₆, each color has one edge connecting the returned vertex to the others, which preserves the connectivity of each of the successful colors.
 
-## Почему попарных вероятностей недостаточно
+## Why pairwise probabilities are not enough
 
-Рассмотрим раскраску K₁₆ на двоичных векторах длины 4: для каждого ненулевого c соединим x с x+c. Любые два цвета образуют четыре 4-цикла (смежные классы порождённой ими плоскости). После удаления нуля одноцветные и двухцветные вероятности неудачи в этой раскраске равны соответственно 191 800/N и 34 600/N для каждого цвета и каждой пары.
+Consider a coloring of K₁₆ on binary vectors of length 4: for each non-zero c, connect x with x+c. Any two colors form four 4-cycles (cosets of the plane they generate). After removing zero, the one-color and two-color probabilities of failure in this coloring are 191800/N and 34600/N, respectively, for each color and each pair.
 
-Следующая абстрактная модель имеет те же значения для каждого цвета и каждой пары. Выберем размер множества неудачных цветов равным 1, 2 или 8 с вероятностями 2711/7007, 1621/3003 и 1541/21021 соответственно. При фиксированном размере выбираем подмножество цветов равномерно. Непосредственная подстановка даёт E[X] = 2055/1001 и E[X(X−1)] = 5190/1001. Деление на 15 и 210 даёт в точности указанные вероятности. В модели всегда есть неудачный цвет. Следовательно, вывод N₀ > 0 для всех раскрасок требует дополнительной информации о событиях. Эта вероятностная модель не является графовым контрпримером.
+The following abstract pattern has the same meanings for each color and each pair. Let us choose the size of the set of unsuccessful colors to be 1, 2 or 8 with probabilities of 2711/7007, 1621/3003 and 1541/21021, respectively. With a fixed size, we select a subset of colors evenly. Direct substitution gives E[X] = 2055/1001 and E[X(X−1)] = 5190/1001. Dividing by 15 and 210 gives exactly the stated probabilities. There is always a bad color in a model. Therefore, the conclusion N₀ > 0 for all colorings requires additional information about the events. This probabilistic model is not a graph counterexample.
 
-## Точный поиск контрпримера
+## Exact search for a counterexample
 
-Для K₁₅ полный свидетель из десяти рёбер обязан быть лесом на пяти тройках. Действительно, компонента размера один изолирована и после добавления цвета, пропускающего её вершину. Компонента размера два остаётся изолированной после добавления цвета её внутреннего ребра. Поэтому все компоненты имеют хотя бы три вершины. Десять рёбер оставляют хотя бы пять компонент, откуда ровно пять компонент по три вершины и по два ребра. Таким образом, исчерпание разбиений на пять троек решает вопрос для одной фиксированной раскраски.
+For K₁₅, a complete witness of ten edges must be a forest on five triples. Indeed, a singleton component remains isolated after adding the color that misses its vertex. The size two component remains isolated after adding the color of its inner edge. Therefore, all components have at least three vertices. Ten edges leave at least five components, from which there are exactly five components of three vertices and two edges. Thus, the exhaustion of partitions into five triples solves the problem for one fixed coloring.
 
-В программе поиска переменная x(u,v,c) разрешает цвет c для ребра uv, где c отличается от u и v. Каждому ребру требуется хотя бы один цвет, а в каждой вершине у каждого цвета может быть не более одного инцидентного ребра. Всего ёмкости 15 · 7 = 105 рёбер, что равно числу рёбер K₁₅. Следовательно, каждое ребро получает ровно один цвет. Нумерация одновременно обозначает пропущенные вершины. Закреплённый цвет 0 можно привести к указанному в коде паросочетанию перестановкой остальных вершин.
+In the search program, the variable x(u,v,c) resolves the color c for edge uv, where c is different from u and v. Each edge requires at least one color, and each color can have at most one incident edge at each vertex. The total capacity is 15 · 7 = 105 ribs, which is equal to the number of ribs K₁₅. Therefore, each edge receives exactly one color. Numbering simultaneously denotes missing vertices. The fixed color 0 can be brought to the matching specified in the code by rearranging the remaining vertices.
 
-Поиск берёт модель SAT, находит в ней успешные разбиения и добавляет для каждого требование, чтобы один из его 15 разрезов был замкнут по какому-либо цвету. Если замкнутость заявлена, все вершины разреза кроме пропущенной должны иметь внутри него партнёра данного цвета. Импликаций в эту сторону достаточно: реальный контрпример удовлетворяет ограничениям, отмечая действительно замкнутые разрезы. Когда быстрый поиск свидетелей ничего не находит, программа исчерпывает все разбиения для текущей раскраски. Невыполнимость даже промежуточной формулы была бы достаточна для общего доказательства после независимой проверки сертификата. Достижение вычислительного лимита оставляет вопрос открытым.
+The search takes the SAT model, finds successful partitions in it, and adds to each one the requirement that one of its 15 cuts be closed by some color. If closure is declared, all vertices of the cut except the missing one must have a partner of a given color inside it. There are enough implications in this direction: a real counterexample satisfies the restrictions by marking truly closed cuts. When a quick witness search finds nothing, the program exhausts all partitions for the current coloring. The unsatisfiability of even an intermediate formula would be sufficient for general proof after independent verification of the certificate. Reaching the computing limit leaves the question open.
 
-Для воспроизведения таблицы достаточно стандартного C++17. Отдельный исследовательский поиск использует пакет python-sat и может сохранять промежуточную формулу DIMACS.
+To reproduce the table, standard C++17 is sufficient. A separate exploratory search uses the python-sat package and can store an intermediate DIMACS formula.
 
 ```sh
 c++ -O3 -std=c++17 near15.cpp -o /tmp/wild-near15
@@ -54,18 +54,18 @@ python3 -m venv /tmp/wild-solver
 /tmp/wild-solver/bin/python search_counterexample15.py --cnf /tmp/wild-k15.cnf
 ```
 
-[Код поиска](search_counterexample15.py)
+[Search code](search_counterexample15.py)
 
-## Двенадцать случаев для поиска
+## Twelve cases to search
 
-Последующая оценка учитывает совместные неудачи трёх цветов и сокращает достаточный список до девяти типов. Ниже сохранён исходный подсчёт для двух цветов. [Усиление и его проверка](third-moment15.md)
+Subsequent evaluation takes into account the combined failures of the three colors and reduces the sufficient list to nine types. Below is the original count for two colors. [Gain and its verification](third-moment15.md)
 
-В гипотетическом контрпримере выберем разбиение с единственным неудачным цветом. При стягивании троек семь рёбер этого цвета образуют несвязный мультиграф на пяти вершинах. У блока, содержащего пропущенную точку, степень два, у остальных степень три. Петля учитывается дважды. Этот мультиграф с отмеченным блоком определяет пару «разбиение, цвет» с точностью до переименования. Действительно, изоморфизм блоков поднимается сопоставлением концов соответствующих рёбер и двух пропущенных точек.
+In a hypothetical counterexample, let's choose a partition with a single bad color. When triples are contracted, seven edges of this color form a disconnected multigraph on five vertices. The block containing the missing point has degree two, the rest have degree three. The loop is counted twice. This multigraph with a marked block determines the "partition, color" pair up to renaming. Indeed, block isomorphism is lifted by matching the ends of the corresponding edges and two missing points.
 
-Программа перечисляет кратности рёбер для заданных степеней и отождествляет результаты при перестановке четырёх неотмеченных блоков. Получается 14 типов. Для фиксированных блоков и пропущенной вершины число паросочетаний с матрицей кратностей m равно 2! · (3!)⁴ / (∏ mᵢⱼ! · ∏ 2^mᵢᵢ), где первый продукт берётся по i ≤ j. Числитель назначает концы рёбер вершинам блоков. Знаменатель учитывает перестановки параллельных рёбер и развороты петель. Складываем величины по матрицам каждого типа, один раз занумеровав блоки. Чтобы перейти к числу разбиений для фиксированного цвета, умножаем на N / 135 135 по двойному подсчёту: при фиксированной пропущенной вершине имеется 13!! = 135 135 равноправных паросочетаний.
+The program lists edge multiplicities for given degrees and identifies the results when rearranging four unmarked blocks. This results in 14 types. For fixed blocks and a missing vertex, the number of matchings with multiplicity matrix m is 2! · (3!)⁴ / (∏ mᵢⱼ! · ∏ 2^mᵢᵢ), where the first product is taken at i ≤ j. The numerator assigns edge ends to block vertices. The denominator takes into account rearrangements of parallel edges and reversals of loops. We add the values from matrices of each type, numbering the blocks once. To get to the number of splits for a fixed color, we multiply by N / 135135 by double counting: with a fixed missing vertex, there are 13!! = 135135 equal matchings.
 
-Типам 6 и 13 соответствуют 1120 и 2520 разбиений на один цвет. На все цвета приходится не более 15 · (1120 + 2520) = 54 600 таких разбиений с единственной неудачей. Из необходимых 66 840 остаётся как минимум **12 240** с типами вне этой пары. Для исключения контрпримеров достаточно исключить типы 0–5 и 7–12. Они описывают возможный выбор разбиения внутри раскраски, поэтому одна раскраска может входить в несколько случаев. [Перечисление типов](near_profiles15.py)
+Types 6 and 13 correspond to 1120 and 2520 partitions per color. For all colors there are no more than 15 · (1120 + 2520) = 54600 such splits with a single failure. Of the required 66840, at least **12240** remain with types outside this pair. To exclude counterexamples, it is enough to exclude types 0–5 and 7–12. They describe the possible choice of partitioning within a coloring, so that one coloring can appear in several cases. [Enumeration of types](near_profiles15.py)
 
-Параметр `--profile i` закрепляет представителя типа i для цвета 0 и требует, чтобы остальные цвета пересекали все 15 разрезов этого разбиения. Для каждого из 12 типов отдельный запуск с `--conflicts 12000` вернул UNKNOWN. Запуск без ограничения по типу с `--conflicts 1000000` проверил три модели, добавил ограничения для 185 разбиений и также вернул UNKNOWN (python-sat 1.9.dev25, Minisat22). Ни один из 12 случаев пока не исключён.
+The parameter `--profile i` fixes a representative of type i for color 0 and requires that the remaining colors intersect all 15 cuts of this partition. For each of the 12 types, a separate run with `--conflicts 12000` returned UNKNOWN. Running without type restrictions with `--conflicts 1000000` tested three models, added restrictions for 185 partitions, and also returned UNKNOWN (python-sat 1.9.dev25, Minisat22). None of the 12 cases have yet been ruled out.
 
-Для K₁₆ у свидетеля из десяти рёбер хотя бы шесть компонент. Компонента размера два невозможна, а две одноточечные компоненты остаются вместе изолированы после добавления цвета соединяющего их ребра. Поэтому шесть компонент требуют как минимум 1 + 5 · 3 = 16 вершин, причём равенство вынуждает одну одноточечную компоненту и пять троек. Удаление одноточечной вершины сохраняет связность с каждым цветом: у неё в объединённом графе степень один. Значит, для конкретной раскраски K₁₆ необходим и достаточен полный свидетель хотя бы при одном из 16 удалений. Контрпример для одного удаления сам по себе не опроверг бы утверждение для K₁₆.
+For K₁₆, a witness of ten edges has at least six components. A size two component is not possible, and two one-point components remain isolated together after adding the color of the edge connecting them. Therefore, six components require at least 1 + 5 · 3 = 16 vertices, with equality forcing one single-point component and five triples. Removing a single-point vertex preserves connectivity with each color: it has degree one in the merged graph. This means that for a particular coloring K₁₆ a complete witness is necessary and sufficient for at least one of the 16 deletions. The counterexample for one removal would not by itself disprove the statement for K₁₆.

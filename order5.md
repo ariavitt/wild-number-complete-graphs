@@ -1,50 +1,50 @@
-# Десять общих рёбер при симметрии порядка пять
+# Ten common edges with symmetry of order five
 
-**Утверждение с конечной проверкой.** Для любой минимальной правильной раскраски K₁₅ или K₁₆, допускающей перестановку вершин порядка 5, которая переставляет цветовые классы, wild number равен 10. Для K₁₅ без неподвижных вершин можно выбрать разбиение на тройки, которое сохраняется самой перестановкой. Первая тройка в этом утверждении выбирается в ходе построения. Исходная нижняя граница равна 10. Приоритет результата и внешнее рецензирование не устанавливались. [Гипотеза 6.1 и теорема 3.4](https://arxiv.org/html/2610.22142v1)
+**Assertion with finite verification.** For any minimum proper coloring of K₁₅ or K₁₆ that admits a permutation of vertices of order 5 that permutes color classes, the wild number is 10. For K₁₅ without fixed vertices, one can choose a partition into triples that is preserved by the permutation itself. The first triple in this statement is chosen during construction. The initial lower bound was 10. Priority and external peer review are pending. [Conjecture 6.1 and Theorem 3.4](https://arxiv.org/html/2610.22142v1)
 
-## Нормировка
+## Normalization
 
-Каждый цвет K₁₅ пропускает одну вершину, и эти пропуски задают биекцию между цветами и вершинами. Выбрав деревья внутри пяти троек, получим десять рёбер. Они годятся тогда и только тогда, когда для каждого цвета пересечены все 15 разрезов пяти блоков: пять отдельных троек и десять объединений двух троек с точностью до дополнения. Для одного цвета замкнутые тройки состоят из пропущенной вершины и одного ребра, замкнутые шестёрки — из трёх рёбер.
+Each K₁₅ color skips one vertex, and these skips define a bijection between colors and vertices. By choosing trees inside five triples, we get ten edges. They are valid if and only if for each color all 15 cuts of five blocks are crossed: five individual triples and ten unions of two triples up to complement. For one color, closed triples consist of a missing vertex and one edge, closed six-sets consist of three edges.
 
-Циклы порядка 5 на подвижных вершинах обозначим слоями Z/5. Метки внутри каждого слоя растут по действию перестановки. Вариант с одним пятициклом и десятью неподвижными вершинами невозможен: цвет неподвижной вершины инвариантен и должен спарить девять других неподвижных вершин между собой.
+We denote cycles of order 5 on moving vertices by Z/5 layers. The labels inside each layer grow according to the action of the permutation. The option with one five-cycle and ten fixed vertices is impossible: the color of a fixed vertex is invariant and must pair nine other fixed vertices with each other.
 
-## Три пятицикла
+## Three five cycles
 
-В каждом из трёх слоёв выберем вершину с координатой 0. Три цвета, которые пропускают эти вершины, определяют остальные цвета сдвигами. Каждое из трёх исходных паросочетаний должно занять семь различных орбит рёбер. Три набора орбит должны разбивать все 21 орбиту. Обратно, эти условия и покрытие каждой вершины, кроме пропущенной, дают правильную раскраску.
+In each of the three layers, select a vertex with coordinate 0. The three colors that these vertices let through determine the remaining colors by shifts. Each of the three initial matchings must occupy seven different edge orbits. Three sets of orbits should break up all 21 orbits. Conversely, these conditions and covering each vertex except the missing one give the correct coloring.
 
-Есть 25 инвариантных разбиений. При сдвигах x и y в Z/5 берём блоки из координат (i,i+x,i+y) в трёх слоях. Это полный список: действие на пяти блоках обязано быть пятициклом, поскольку инвариантная тройка не может состоять из целых орбит длины 5. Значит, блок берёт ровно по одной вершине из каждого слоя.
+There are 25 invariant partitions. When shifting x and y in Z/5, we take blocks from coordinates (i,i+x,i+y) in three layers. This is a complete list: an action on five blocks must be a five-cycle, since an invariant triple cannot consist of entire orbits of length 5. This means that the block takes exactly one vertex from each layer.
 
-**Короткая проверка существования.** Для исходного паросочетания с пропуском в первом слое запишем профиль (a,b,c) количества его внутренних рёбер в каждом слое. Проверка всех 135 135 паросочетаний на остальных 14 вершинах с отбором семи различных орбит даёт три локальные оценки:
+**Short existence check.** For an initial matching with a gap in the first layer, we write down the profile (a,b,c) of the number of its internal edges in each layer. Checking all 135,135 matchings on the remaining 14 vertices with a selection of seven different orbits gives three local estimates:
 
-- при профиле (1,0,0) паросочетание исключает не более 9 из 25 разбиений;
-- любой другой профиль исключает не более 7;
-- профиль (2,1,1) исключает не более 5.
+- with profile (1,0,0), matching eliminates no more than 9 out of 25 partitions;
+- any other profile excludes no more than 7;
+- profile (2,1,1) excludes no more than 5.
 
-Разбиения инвариантны, поэтому сдвиги того же паросочетания дополнительных запретов не дают. Для других исходных цветов в профиле первым следует считать слой пропущенной вершины. Если особый профиль (1,0,0) встречается не более одного раза, суммарно исключается не более 9+7+7=23. Если он встречается дважды, то третий профиль обязательно (2,1,1) в его собственном порядке слоёв: внутри каждого пятицикла имеются ровно две орбиты внутренних рёбер. В этом случае сумма не больше 9+9+5=23. Следовательно, как минимум два разбиения подходят всегда. [Самостоятельная проверка трёх локальных оценок](check_order5_free.py)
+The partitions are invariant, so shifts of the same matching do not give additional prohibitions. For other initial colors in the profile, the first layer should be considered the missing vertex layer. If a special profile (1,0,0) occurs no more than once, no more than 9+7+7=23 are excluded in total. If it occurs twice, then the third profile is necessarily (2,1,1) in its own layer order: inside each five-cycle there are exactly two orbits of internal edges. In this case, the sum is no more than 9+9+5=23. Therefore, at least two partitions are always suitable. [Self-check of three local assessments](check_order5_free.py)
 
-Прямой перебор совместимых троек исходных паросочетаний усиливает результат: точный минимум числа подходящих инвариантных разбиений равен **6 из 25** по 547 284 400 раскраскам в фиксированных координатах.
+Direct enumeration of compatible triples of the original matchings strengthens the result: the exact minimum number of suitable invariant partitions is **6 out of 25** over 547,284,400 colorings in fixed coordinates.
 
-## Два пятицикла и пять неподвижных вершин
+## Two five-cycles and five fixed vertices
 
-Каждый из пяти неподвижных цветов спаривает четыре неподвижные вершины, кроме своей, и спаривает два пятицикла между собой. Внутрислойное ребро при сдвигах перестало бы быть паросочетанием. Поэтому на двух слоях каждый неподвижный цвет задаёт один постоянный сдвиг. Все пять сдвигов различны. Метки пяти неподвижных вершин выбираем по сдвигу их цвета. На самих неподвижных вершинах остаются шесть вариантов раскраски K₅ при таком именовании: программа строит их выбором одного из трёх спариваний четырёх вершин для каждого цвета с проверкой непересечения рёбер.
+Each fixed color pairs the four fixed vertices other than its own and pairs the two five-cycles with each other. An intralayer edge would cease to be a matching under shifts. Therefore, on two layers, each fixed color sets one constant shift. All five shifts are different. We select the labels of the five fixed vertices by their color shift. On the fixed vertices themselves, there remain six coloring options K₅ with this naming: the program constructs them by choosing one of three pairings of four vertices for each color, checking for non-intersection of edges.
 
-Все рёбра между двумя подвижными слоями теперь заняты. Остальные 70 рёбер образуют 14 орбит. Два исходных паросочетания с пропусками в нулевых вершинах двух слоёв должны занять по семь дополнительных друг к другу орбит. Получено 8 294 400 нормированных раскрасок с учётом шести вариантов на K₅. Числа в обоих переборах относятся к фиксированным координатам, допускающим изоморфизмы между вариантами.
+All edges between the two moving layers are now occupied. The remaining 70 edges form 14 orbits. Two initial matchings with gaps in the zero vertices of two layers must occupy seven additional orbits to each other. 8,294,400 normalized colorings were obtained, taking into account six options for K₅. The numbers in both searches refer to fixed coordinates, allowing isomorphisms between options.
 
-Инвариантного разбиения на пять троек здесь вообще не бывает. При пятицикле блоков неподвижная вершина не могла бы принадлежать ни одному блоку. Если же каждый блок неподвижен, он не может содержать подвижную вершину с орбитой длины 5. Поэтому проверялась общая коллекция из 1024 разбиений без такого ограничения. Программа воспроизводит коллекцию целочисленным генератором с фиксированным начальным состоянием. Для каждой нормированной раскраски она требует **одно общее** разбиение, пересекающее все нужные разрезы для всех пятнадцати цветов. Перебор успешно завершён для каждой раскраски. Выбор коллекции влияет на возможность найти свидетелей, а результат для найденного свидетеля устанавливается точной проверкой.
+There is no invariant partition into five triples here at all. With a five-cycle of blocks, a fixed vertex could not belong to any block. If each block is fixed, it cannot contain a moving vertex with an orbit of length 5. Therefore, a total collection of 1024 partitions was tested without such a restriction. The program reproduces the collection using an integer generator with a fixed initial state. For each normalized coloring, it requires **one common** partition that intersects all the necessary cuts for all fifteen colors. The search was successfully completed for each coloring. The choice of collection affects the ability to find witnesses, and the result for the found witness is established by an accurate check.
 
-## Пример за пределами симметрий порядка 7 и 15
+## Example beyond symmetries of order 7 and 15
 
-Пронумеруем три слоя подряд от 0 до 14. Пример задаётся следующими тремя исходными цветами и всеми их одновременными внутрислойными сдвигами:
+Let's number three layers in a row from 0 to 14. An example is given by the following three initial colors and all their simultaneous intra-layer shifts:
 
     0:  (1,2) (3,5) (4,7)  (6,8)  (9,10) (11,14) (12,13)
     5:  (0,2) (1,6) (3,10) (4,14) (7,11) (8,13)  (9,12)
     10: (0,9) (1,12) (2,8) (3,11) (4,13) (5,6)   (7,14)
 
-Достроим каждый цвет до совершенного паросочетания добавлением одной общей вершины и ребра к пропущенной. Число остальных цветов, с которыми его объединение даёт один цикл длины 16, равно 7 для цветов первого слоя, 10 для второго и 5 для третьего. Это инвариант раскраски. Каждое из трёх значений встречается ровно пять раз, так что на цветах невозможен ни семицикл, ни пятнадцатицикл. Именование цветов по пропущенным вершинам переносит этот вывод на вершины K₁₅.
+Let's complete each color to a perfect matching by adding one common vertex and an edge to the missing one. The number of other colors with which its combination gives one cycle of length 16 is 7 for the colors of the first layer, 10 for the second and 5 for the third. This is a coloring invariant. Each of the three values occurs exactly five times, so neither a seven-cycle nor a fifteen-cycle is possible on colors. Naming colors by missing vertices carries over this output to the K₁₅ vertices.
 
-## Проверка и перенос на K₁₆
+## Check and transfer to K₁₆
 
-Из каталога проекта выполните:
+From the project directory run:
 
 ```sh
 python3 check_order5_free.py
@@ -52,4 +52,4 @@ c++ -O3 -std=c++17 order5.cpp -o /tmp/wild-order5
 /tmp/wild-order5
 ```
 
-В K₁₆ перестановка порядка 5 имеет хотя бы одну неподвижную вершину, поскольку 16 не делится на 5. После её удаления остаётся K₁₅ с симметрией того же порядка. Найденные десять рёбер сохраняют связность после возвращения вершины, поскольку каждый цвет присоединяет её одним ребром. Для раскрасок без предположения о симметрии по-прежнему известен в рамках проекта только интервал 10–11. [Полная программа проверки](order5.cpp)
+In K₁₆, a permutation of order 5 has at least one fixed vertex, since 16 is not divisible by 5. After its removal, K₁₅ remains with symmetry of the same order. The ten edges found remain connected after the vertex is returned, since each color connects it with one edge. For colorings without the assumption of symmetry, only the interval 10–11 is still known within the project. [Complete test program](order5.cpp)

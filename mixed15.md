@@ -1,42 +1,42 @@
-# Десять общих рёбер при двух смешанных цветах
+# Ten common edges with two mixed colors
 
-**Утверждение.** Пусть минимальная правильная раскраска K₁₅ допускает разбиение вершин 7+8, относительно которого не более двух цветовых классов содержат одновременно внутренние и поперечные рёбра. Тогда её wild number равен 10. То же верно для K₁₆ с разбиением 8+8. Это рукопись с конечной проверкой; внешней рецензии пока нет. Нижняя граница взята из теоремы 3.4 исходной статьи. [Статья](https://arxiv.org/html/2610.22142v1) · [Предыдущий случай без исключений](split15.md)
+**Proposition.** Let the minimum proper coloring of K₁₅ admit a partition of vertices 7+8, with respect to which at most two color classes simultaneously contain internal and crossing edges. Then its wild number is 10. The same is true for K₁₆ with the partition 8+8. This is a research manuscript with finite verification. External peer review is pending. The lower bound is taken from Theorem 3.4 of the original paper. [Article](https://arxiv.org/html/2610.22142v1) · [Previous case no exceptions](split15.md)
 
-## Сведение к двум паросочетаниям
+## Reduction to two matchings
 
-Достроим K₁₅ до K₁₆, добавив в меньшую часть вершину ∞ и ребро к пропущенной вершине каждого цвета. Чисто внутренний цвет пропускал вершину меньшей части, а чисто поперечный — большей, так что число смешанных цветов сохраняется. В K₁₆ будем удалять заранее выбранную ∞ из одной восьмёрки. Связность в K₁₅ после возвращения ∞ сохраняется в каждом цвете.
+Let's build K₁₅ to K₁₆ by adding vertex ∞ to the smaller part and an edge to the missing vertex of each color. A purely internal color missed a vertex in the smaller part, and a purely crossing color missed a vertex in the larger part, so that the number of mixed colors was preserved. In K₁₆ we will remove a pre-selected ∞ from one eight-vertex part. The connectivity in K₁₅ after returning ∞ is preserved in each color.
 
-У совершенного паросочетания одинаковое число внутренних рёбер в каждой части. Оно равно 4 у чисто внутреннего, 0 у чисто поперечного и 1, 2 или 3 у смешанного цвета. Сумма по всем цветам в одной части равна 28. Один смешанный цвет невозможен; при двух их числа в сумме дают 4. Остаются шесть чисто внутренних и семь чисто поперечных цветов.
+A perfect matching has the same number of internal edges in each part. It is equal to 4 for a purely internal color, 0 for a purely crossing color, and 1, 2 or 3 for a mixed color. The sum of all colors in one part is 28. One mixed color is not possible; with two their numbers add up to 4. That leaves six purely internal and seven purely crossing colors.
 
-После удаления этих тринадцати классов свободные внутренние рёбра составляют одно совершенное паросочетание I внутри двух частей (по четыре пары в каждой). Свободные поперечные рёбра составляют совершенное паросочетание X между частями. Два смешанных цвета разбивают I∪X на два совершенных паросочетания. Это чередующиеся циклы, на каждом из которых есть только два способа назначить цвета. Поэтому перечисление подмножеств циклов с точностью до глобального обмена цветов исчерпывает все варианты. При нуле смешанных цветов применяется предыдущий результат.
+After removing these thirteen classes, the free internal edges constitute one perfect matching I within two parts (four pairs each). Free crossing edges form a perfect matching X between the parts. Two mixed colors split I∪X into two perfect matchings. These are alternating cycles, each with only two ways to assign colors. Therefore, listing subsets of cycles up to global color exchange exhausts all options. If there are zero mixed colors, the previous result is applied.
 
-Нумеруем вершины первой части 0,…,7 с ∞=7. Внутренние пары I в ней нормируем к 01,23,45,67. Метки второй части задаём через X, которое соединяет i с 8+i. Остаётся 105 способов спарить вершины второй части внутри I. Перебор всех нетривиальных обменов даёт 87 нормированных случаев в сумме, без требования неизоморфности. Остальные тринадцать цветов произвольны.
+We number the vertices of the first part 0,…,7 with ∞=7. We normalize the internal pairs I in it to 01,23,45,67. We define the labels of the second part through X, which connects i to 8+i. There are 105 ways left to pair the vertices of the second part inside I. Enumeration of all non-trivial exchanges gives 87 normalized cases in total, without the requirement of non-isomorphism. The remaining thirteen colors are arbitrary.
 
-## Что нужно от первой тройки
+## Choosing the first triple
 
-Положим a=6, то есть возьмём партнёра ∞ по I. В K₁₅ ищем блок H={a}∪Y, где Y — пара второй части. Как в предыдущей рукописи, остаются шесть вершин в каждой части. Разбиваем первые шесть на три пары P (15 вариантов), во вторых выбираем три одиночные вершины J (20 вариантов), остальные три образуют блок S. Биекция между P и J завершает разбиение на пять троек. Итого 1800 вариантов при заданной Y.
+Let's put a=6, that is, take a partner ∞ in I. In K₁₅ we look for the block H={a}∪Y, where Y is a pair of the second part. As in the previous manuscript, six vertices remain in each part. We divide the first six into three pairs P (15 options), in the second we select three single vertices J (20 options), the remaining three form a block S. The bijection between P and J completes the partition into five triples. Total 1800 options for a given Y.
 
-Ни один из шести сохранённых внутренних цветов не пропускает a: её пропускает удалённый внутренний цвет I. Поэтому H никогда не замкнута в сохранённом внутреннем цвете. Для сохранённого поперечного цвета f (биекция между восьмёрками) H замкнута тогда и только тогда, когда Y={f(a),f(∞)}. В графе таких запрещённых пар на второй восьмёрке степень каждой вершины не выше двух. Действительно, данная вершина может быть образом a не более одного раза, и образом ∞ не более одного раза.
+The removed internal color I misses a. Each of the six retained internal colors covers a. Therefore, H is never closed in a retained internal color. For a retained crossing color f (bijection between the eight-vertex parts), H is closed if and only if Y={f(a),f(∞)}. In the graph of such forbidden pairs on the second eight-vertex part, the degree of each vertex is not higher than two. Indeed, a given vertex can be an image of a at most once, and an image of ∞ at most once.
 
-## Цена сохранённых классов при допустимом H
+## Exclusions from the retained classes when H is admissible
 
-Пусть h(Y) — верхняя граница числа неудачных вариантов из 1800 по сохранённым классам при условии, что ни один из них не замыкает H. Указываем её явно, чтобы проверка не зависела от выбора этих цветов.
+Let h(Y) be the upper bound on the number of unsuccessful options out of 1800 for the retained classes, provided that none of them closes H. We indicate it explicitly so that the check does not depend on the choice of these colors.
 
-В обозначениях предыдущего подсчёта клетка есть соответствие P ↔ j при Q=J∖{j}. Каждая заданная пара (P,Q) встречается в 24 полных вариантах с учётом выбранной клетки; каждая заданная (P,j) — в 60. Это следует из равномерности: всего 1800·3 клеток в полных вариантах, возможных (P,Q) ровно 225, а (P,j) ровно 90. Для обычного сохранённого внутреннего цвета, не занимающего ребро Y, остаются два его ребра среди первых шести вершин и два среди вторых шести. Для разреза S∪P∪{j} это два варианта P и один соответствующий Q, а для объединения двух прочих парных блоков — два варианта Q и один P. Такой цвет даёт не более 96 запретов. Для цвета ребра Y второе количество внутренних рёбер возрастает до трёх: число запрещённых (P,Q) по этим двум причинам становится 2·3+3·1=9, что даёт 216 запретов. Поэтому общий вклад внутренних цветов не больше
+In the notation of the previous calculation, the cell is the correspondence P ↔ j with Q=J∖{j}. Each given pair (P,Q) occurs in 24 complete variants, taking into account the selected cell; each given (P,j) is in 60. This follows from the uniformity: there are only 1800·3 cells in complete variants, the possible (P,Q) are exactly 225, and (P,j) exactly 90. For an ordinary retained internal color that does not occupy edge Y, two of its edges remain among the first six vertices and two among the second six. For the cut S∪P∪{j}, these are two options P and one corresponding Q, and for combining two other paired blocks, these are two options Q and one P. This color gives no more than 96 prohibitions. For the color of edge Y, the second number of internal edges increases to three: the number of prohibited ones (P,Q) for these two reasons becomes 2·3+3·1=9, which gives 216 prohibitions. Therefore, the total contribution of internal colors is no more
 
-    576 + 120·𝟙[Y не является ребром I].
+    576 + 120·𝟙[Y is not an edge of I].
 
-Для каждого из семи сохранённых поперечных цветов возможен только разрез H∪P∪{j}, если сам H допустим. Если f(a)∈Y, возможны пять значений j с однозначным P; если f(∞)∈Y, нет ни одного; иначе есть одно. Число цветов первой категории равно u=2−𝟙[14∈Y], второй — v=2−𝟙[15∈Y]. Здесь 14=X(a), 15=X(∞), а категории не пересекаются по условию допустимости. Верхняя граница вклада равна 300u+60(7−u−v). Сумма двух указанных границ и есть h(Y).
+For each of the seven retained crossing colors, H∪P∪{j} is the only cut that can be closed if H is admissible. If f(a)∈Y, there are five possible values of j with unambiguous P; if f(∞)∈Y, there is none; otherwise there is one thing. The number of colors of the first category is u=2−𝟙[14∈Y], the second - v=2−𝟙[15∈Y]. Here 14=X(a), 15=X(∞), and the categories do not intersect according to the admissibility condition. The upper limit of the contribution is 300u+60(7−u−v). The sum of the two indicated boundaries is h(Y).
 
-## Проверка только исключительных цветов
+## Checking only exceptional colors
 
-Для каждого из двух новых паросочетаний M вычислим t(M,Y) — точное число вариантов из 1800, в которых десять рёбер деревьев на блоках не соединяют цвет M после удаления ∞. Вводим
+For each of the two new matchings M, we calculate t(M,Y) - the exact number of options out of 1800 in which ten tree edges on the blocks do not connect the color M after removing ∞. Enter
 
     L(Y) = 1800 − h(Y) − t(M₁,Y) − t(M₂,Y).
 
-При допустимости H для сохранённых цветов это нижняя граница числа продолжений. Высокая оценка при пока неизвестной допустимости тоже полезна: из пар Y, инцидентных одной вершине, сохранённые поперечные цвета могут исключить не более двух. Поэтому достаточно, чтобы у некоторой вершины третья по величине инцидентная оценка была положительной.
+If H is valid for retained colors, this is a lower bound on the number of continuations. A high score with an as yet unknown admissibility is also useful: of the Y pairs incident to one vertex, the retained crossing colors can exclude no more than two. Therefore, it is enough that some vertex has the third highest incident score to be positive.
 
-| Пар с L>0 | Максимальная степень в их графе | Число случаев |
+| Pair with L>0 | Maximum degree in their graph | Number of cases |
 |---:|---:|---:|
 | 6 | 5 | 18 |
 | 6 | 6 | 15 |
@@ -44,13 +44,13 @@
 | 18 | 6 | 36 |
 | 20 | 6 | 9 |
 
-Во всех 87 случаях максимум по вершинам третьей по величине оценки не меньше **24**. Хотя бы одна пара с такой оценкой остаётся допустимой, значит существуют как минимум 24 завершения для подходящего H. Закреплённое H, тройка S и три двухрёберных дерева на парных блоках дают в совокупности десять рёбер (по два в каждом из пяти блоков).
+In all 87 cases, some vertex has a third-largest incident score of at least **24**. At least one pair with this score remains valid, which means there are at least 24 completions for a suitable H. The fixed H, the triple S, and the three two-edge trees on the paired blocks give a total of ten edges (two in each of the five blocks).
 
-Первая программа считает t(M,Y) через разрезы: по нечётности проверяются пропущенная вершина с одним ребром M и все объединения трёх рёбер M. Стягивание блоков во второй программе напрямую перепроверяет t для всех 33 возникающих локальных типов. Тип определяется мультимножеством пар типов концов рёбер по клеткам {∞}, {a}, A∖{∞,a}, Y, B∖Y. Любые два паросочетания одного типа переводятся друг в друга перестановками внутри клеток; перебор 1800 продолжений инвариантен при этих перестановках. Вторая программа также независимо перечисляет совершенные паросочетания остаточного графа и сверяет перечень его разбиений. [Расчёт оценок](mixed15.py) · [Проверка связности](check_mixed15.py)
+The first program calculates t(M,Y) through cuts: parity reduces the check to the omitted vertex with one edge of M and unions of three edges of M. The contraction of blocks in the second program directly rechecks t for all 33 emerging local types. The type is determined by a multiset of pairs of edge end types over cells {∞}, {a}, A∖{∞,a}, Y, B∖Y. Any two matchings of the same type are translated into each other by permutations inside the cells; the enumeration of 1800 continuations is invariant under these permutations. The second program also independently lists the perfect matchings of the residual graph and checks the list of its partitions. [Computing the bounds](mixed15.py) · [Connectivity check](check_mixed15.py)
 
-## Воспроизведение
+## Reproduction
 
-Приложенный пример имеет два смешанных цвета. Среди всех 6435 разбиений его 15 вершин на части 7+8 отсутствует разбиение без смешанных цветов. Если поле `left` отсутствует, конструктор сам ищет подходящие части и проверяет возвращаемые десять рёбер на всём входном графе. [Пример](mixed15-example.json) · [Конструктор](split15.py)
+The attached example has two mixed colors. Among all 6435 partitions of its 15 vertices into parts 7+8, there is no partition without mixed colors. If the `left` field is missing, the constructor itself searches for suitable parts and checks the returned ten edges on the entire input graph. [Example](mixed15-example.json) · [Constructor](split15.py)
 
 ```sh
 python3 mixed15.py
@@ -58,4 +58,4 @@ python3 check_mixed15.py
 python3 split15.py mixed15-example.json
 ```
 
-Раскраски, для которых такого разреза нет, остаются за пределами этого аргумента.
+Colorings for which there is no such cut remain outside the scope of this argument.
