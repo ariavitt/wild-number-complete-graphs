@@ -218,14 +218,14 @@ int main(int argc, char** argv) {
                 if (((graph[u]>>v) ^ (graph[v]>>u)) & 1) throw std::runtime_error("asymmetric graph");
             degrees += __builtin_popcount(static_cast<unsigned>(graph[u]));
         }
-        if (degrees!=66) throw std::runtime_error("expected 33 residual edges");
+        if (degrees!=48 && degrees!=60 && degrees!=66 && degrees!=72) throw std::runtime_error("expected 24, 30, 33 or 36 residual edges");
         Exterior test(graph,layouts);
         ++graphs;
         if (std::any_of(test.options.begin(),test.options.end(),[](const auto& v){return v.empty();})) {
             ++impossible_local;
             continue;
         }
-        test.cover(72);
+        test.cover(105-degrees/2);
         extendible += test.completions>0;
         total += test.completions;
         split += test.split;

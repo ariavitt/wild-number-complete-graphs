@@ -27,4 +27,9 @@ python3 check_steiner_fifteen15.py "$work/redraw15.txt"
 python3 check_steiner_sixcycle15.py "$work/sixcycle15.txt"
 c++ -O3 -std=c++17 steiner_exteriors15.cpp -o "$work/steiner_exteriors15"
 "$work/steiner_exteriors15" "$work/sixcycle15.txt"
+"$work/steiner_distance15" steiner15-systems.txt --stability
+c++ -O3 -std=c++17 sixcycle16.cpp -o "$work/sixcycle16"
+"$work/sixcycle16" "$work/labeled16.txt"
+python3 check_steiner_sixteen15.py --six-cycles "$work/labeled16.txt" "$work/residual16.txt"
+"$work/steiner_exteriors15" "$work/residual16.txt"
 python3 verify.py

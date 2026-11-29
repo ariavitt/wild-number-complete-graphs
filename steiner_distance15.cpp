@@ -97,6 +97,85 @@ struct Check {
         return result;
     }
 
+    int stability_radius(int& survivors_at_27) const {
+        // Record every one- and two-block cut closed by an original color.
+        std::array<bool,vertices+1> forbidden{};
+        std::array<int,7> edges{};
+        for (int c=0; c<15; ++c) {
+            int n=0;
+            for (int v=0; v<15; ++v)
+                if (v<base[c][v]) edges[n++] = (1<<v)|(1<<base[c][v]);
+            if (n!=7) throw std::logic_error("expected seven matching edges");
+            for (int i=0; i<7; ++i) {
+                forbidden[edges[i]|(1<<c)] = true;
+                for (int j=0; j<i; ++j)
+                    for (int k=0; k<j; ++k) forbidden[edges[i]|edges[j]|edges[k]] = true;
+            }
+        }
+
+        std::array<int,vertices+1> frequency{};
+        std::array<int,5> blocks{};
+        int total=0;
+        auto partition = [&](auto&& self,int left,int depth) -> void {
+            if (!left) {
+                ++total;
+                for (int i=0; i<5; ++i) {
+                    ++frequency[blocks[i]];
+                    for (int j=0; j<i; ++j) ++frequency[blocks[i]|blocks[j]];
+                }
+                return;
+            }
+            int a=left & -left;
+            for (int bs=left^a; bs; bs &= bs-1)
+                for (int cs=bs&(bs-1); cs; cs &= cs-1) {
+                    int t=a|(bs & -bs)|(cs & -cs);
+                    if (forbidden[t]) continue;
+                    bool ok=true;
+                    for (int j=0; j<depth; ++j) if (forbidden[t|blocks[j]]) ok=false;
+                    if (ok) {
+                        blocks[depth]=t;
+                        self(self,left^t,depth+1);
+                    }
+                }
+        };
+        partition(partition,vertices,0);
+
+        // dp[b] upper-bounds lost layouts for the colors processed so far,
+        // allowing up to b changed edges. Multiple closed cuts may overcount.
+        std::array<int,106> dp{};
+        for (int c=0; c<15; ++c) {
+            std::array<int,8> worst{};
+            int count=0;
+            auto match = [&](auto&& self,int left,int n,int cost,int bill) -> void {
+                if (!left) {
+                    ++count;
+                    worst[cost]=std::max(worst[cost],bill);
+                    return;
+                }
+                int a=__builtin_ctz(static_cast<unsigned>(left));
+                int rest=left^(1<<a);
+                for (int bs=rest; bs; bs &= bs-1) {
+                    int b=__builtin_ctz(static_cast<unsigned>(bs));
+                    int e=(1<<a)|(1<<b), extra=frequency[e|(1<<c)];
+                    for (int j=0; j<n; ++j)
+                        for (int k=0; k<j; ++k) extra+=frequency[e|edges[j]|edges[k]];
+                    edges[n]=e;
+                    self(self,rest^(1<<b),n+1,cost+(base[c][a]!=b),bill+extra);
+                }
+            };
+            match(match,vertices^(1<<c),0,0,0);
+            if (count!=135135 || worst[0]!=0) throw std::logic_error("invalid matching count or bill");
+            auto next=dp;
+            for (int k=2; k<=7; ++k)
+                for (int b=k; b<=105; ++b) next[b]=std::max(next[b],dp[b-k]+worst[k]);
+            dp=next;
+        }
+        survivors_at_27=total-dp[27];
+        int radius=0;
+        while (radius<105 && dp[radius+1]<total) ++radius;
+        return radius;
+    }
+
     void palette(const std::vector<int>& colors) {
         ++palettes;
         int k = static_cast<int>(colors.size());
@@ -309,7 +388,9 @@ struct RedrawCheck {
 int main(int argc, char** argv) {
     if (argc != 2 && argc != 3) throw std::runtime_error("expected catalog and optional redraw patterns");
     std::vector<Pattern> patterns;
-    if (argc == 3) {
+    bool stability = argc == 3 && std::string(argv[2]) == "--stability";
+    int radius = 105, minimum_survivors = 1401400;
+    if (argc == 3 && !stability) {
         std::ifstream input(argv[2]);
         std::string row;
         while (std::getline(input, row)) {
@@ -337,7 +418,12 @@ int main(int argc, char** argv) {
     long long palettes = 0, alternatives = 0;
     while (std::getline(file, line)) {
         Check check(line);
-        if (patterns.empty()) check.run();
+        if (stability) {
+            int survivors;
+            radius = std::min(radius, check.stability_radius(survivors));
+            minimum_survivors = std::min(minimum_survivors, survivors);
+        }
+        else if (patterns.empty()) check.run();
         else {
             RedrawCheck redraw(check);
             for (const auto& pattern : patterns) redraw.embed(pattern);
@@ -349,6 +435,11 @@ int main(int argc, char** argv) {
         alternatives += check.alternatives;
     }
     if (systems != 80) throw std::runtime_error("incomplete catalog");
+    if (stability) {
+        if (radius < 27) throw std::runtime_error("stability bound below 27");
+        std::cout<<systems<<" systems, uniform certified radius "<<radius<<", at least "<<minimum_survivors<<" surviving layouts at distance 27\n";
+        return 0;
+    }
     if (!patterns.empty()) {
         std::cout << systems << " systems, " << patterns.size() << " patterns, "
                   << embeddings << " embeddings, " << images << " distinct images across bases\n";
