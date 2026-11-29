@@ -78,3 +78,5 @@ Without symmetry conditions, ten edges are sufficient simultaneously for at leas
 For one explicit coloring, it is also verified that even exact probabilities of joint failure across all color triples are compatible with the abstract model without complete success. [Counting for three colors and nine cases](third-moment15.md) · [Counterexample search formulation](near15.md)
 
 NOELOO6’s bound for layouts clearing all two-triple cuts gives a separate reduction of the K₁₅ counterexample search to five profiles with a single isolated triple. All five now have checked examples requiring two exchanges from a designated starting layout. [Five-profile reduction, examples and SAT constraints](rooted-search15.md)
+
+Counting the multiplicities of closed triples sharpens the necessary condition for a counterexample to seven singly closed triples on K₁₅ and 28 singly closed four-sets on K₁₆. With at most nine such triples on K₁₅, the search further reduces to profiles 8, 9 and 10. [Proof and profile counts](rooted-search15.md#multiplicities-of-closed-triples)

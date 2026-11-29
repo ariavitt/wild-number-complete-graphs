@@ -26,3 +26,23 @@ Each run used MiniSat through Python-SAT. The unrestricted K₁₅ and K₁₆ c
 python3 check_stuck15.py
 python3 search_counterexample15.py --profile 8 --swap-radius 2 --conflicts 30000 --cnf /tmp/k15-profile-8.cnf
 ```
+
+## Multiplicities of closed triples
+
+**A counterexample on K₁₅ requires at least seven triples closed by exactly one color. A counterexample on K₁₆ requires at least 28 four-sets closed by exactly one color.** These strengthen the respective fixed-triple bounds of four and 16 above.
+
+Label the colors of K₁₅ by their missing vertices. Let m(T) count the colors closing a triple T, and let h, d, t count triples of multiplicity one, two, three respectively. Each edge xy of color c contributes one occurrence of the triple {x,y,c}. This counts all closures since a matching that closes an odd triple must miss one of its vertices and pair the other two. In particular h + 2d + 3t = 105.
+
+For each fixed pair x,y the sum of multiplicities of triples containing the pair is exactly three. One occurrence comes from edge xy. One comes from the edge of color x incident to y, and one from the edge of color y incident to x. These are distinct occurrences even if their triples coincide. Consequently each pair in a double triple belongs to exactly one single triple, and to no other double triple. Counting its three pairs for every double triple gives 3d ≤ 3h.
+
+Complete the coloring at a new root. Let R count unordered color pairs whose alternating cycle through the root has length four. Each such pair closes the same triple off the root. Conversely, two colors closing the same triple form an alternating four-cycle with the root. Thus R = d + 3t = 105 − h − d. NOELOO6's root-cycle theorem gives a witness whenever R ≥ 92. A counterexample therefore has 14 ≤ h + d ≤ 2h, proving h ≥ 7. Equality forces (h,d,t) = (7,7,28). For K₁₆ apply the bound at each of its 16 possible roots. Each singly closed four-set is counted at four roots, giving at least 16 · 7 / 4 = 28. [Root-cycle theorem and certificate](https://github.com/NOELOO6/wild-number/tree/fa2ec9b3bf7a3ed44a3b7354635ec0641883b89d/cases/k15/pair-cuts)
+
+### Search restrictions when h is small
+
+For a fixed color its seven closed triples are its seven matching edges together with its missing vertex. Permuting the edges acts transitively on the seven choices. Each profile below has a unique isolated triple. Dividing the profile total for a fixed color by seven therefore gives the exact number with a prescribed isolated triple, before testing other colors.
+
+| Profile | 8 | 9 | 10 | 11 | 12 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Partitions per prescribed triple and closing color | 2,880 | 2,880 | 5,760 | 1,920 | 960 |
+
+Each of the 27,810 required one-failure partitions has a singly closed triple: any second color closing that triple would also fail. Thus a set of profiles with combined table entry B accounts for at most hB of these partitions. For h ≤ 9, profiles 11 and 12 together account for at most 25,920, forcing at least 1,890 partitions among profiles 8, 9, 10. At h = 7, excluding 8 and 12 instead leaves at least 930 among 9, 10, 11. Interchanging 8 and 9 yields the same bound among 8, 10, 11. These guarantees apply to separate searches and do not require a common witness across the three lists. [Reproduce the profile totals](near_profiles15.py)
