@@ -1,9 +1,10 @@
-"""Check seven failures of one-swap repair by direct graph connectivity."""
+"""Verify the archived failures of one-swap repair by direct connectivity."""
 from itertools import combinations
 import json
 
 from construct15 import validate
 from near_profiles15 import profiles, representative
+from nine_points import closed_sets
 from joint_moment15 import REMOVED
 from third_moment15 import ROOT
 
@@ -58,12 +59,25 @@ def main():
     archive = json.loads((ROOT / 'one-swap-obstructions.json').read_text())
     if {row['profile'] for row in archive} != set(range(14)) - REMOVED or len(archive) != 7:
         raise ArithmeticError('incomplete profile coverage')
-    for row in archive:
+    additions = json.loads((ROOT / 'one-swap-rooted-additions.json').read_text())
+    if sorted(row['profile'] for row in additions) != [11, 12]:
+        raise ArithmeticError('missing additional rooted profiles')
+    catalogue = list(profiles())
+    marked = [[i, i+1] for i in range(1, 15, 2)]
+    marked_cuts = closed_sets(marked)
+    cut_types = []
+    for profile in catalogue:
+        blocks = representative(profile)
+        cut_types.append((sum(b in marked_cuts for b in blocks),
+                          sum(a | b in marked_cuts for a,b in combinations(blocks, 2))))
+    if cut_types != [(0, 1)] * 6 + [(1, 2)] * 2 + [(1, 0)] * 5 + [(1, 2)]:
+        raise ArithmeticError('incorrect cut classification for the marked profiles')
+    for row in archive + additions:
         colors = row['colors']
         validate(colors)
-        if colors[0] != [[i, i+1] for i in range(1, 15, 2)]:
+        if colors[0] != marked:
             raise ArithmeticError('unexpected marked matching')
-        blocks = representative(list(profiles())[row['profile']])
+        blocks = representative(catalogue[row['profile']])
         if failures(colors, blocks) != [0]:
             raise ArithmeticError('incorrect initial failures')
         adjacent = list(neighbors(blocks))
@@ -75,7 +89,7 @@ def main():
             blocks = exchange(blocks, u, v)
         if failures(colors, blocks):
             raise ArithmeticError('two-swap witness failed')
-    print('All seven initial profiles require exactly two swaps in their archived examples.')
+    print('Each of the nine archived examples requires exactly two swaps.')
 
 
 if __name__ == '__main__':

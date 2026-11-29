@@ -77,28 +77,19 @@ class Encoding:
                             if color == c and ((mask >> u) ^ (mask >> v)) & 1]
                 self.add(crossing)
 
-    def block_swaps(self, blocks):
-        # Every complete counterexample must defeat these witnesses as well.
+    def block_swaps(self, blocks, radius=1):
         original = set(cuts(blocks))
         color_zero = closed_sets([(i, i + 1) for i in range(1, 15, 2)])
-        constrained = 0
-        for i, j in combinations(range(5), 2):
-            for u in range(15):
-                if not blocks[i] >> u & 1:
-                    continue
-                for v in range(15):
-                    if not blocks[j] >> v & 1:
-                        continue
-                    change = (1 << u) | (1 << v)
-                    adjacent = list(blocks)
-                    adjacent[i] ^= change
-                    adjacent[j] ^= change
-                    new_cuts = set(cuts(adjacent))
-                    if color_zero.isdisjoint(new_cuts):
-                        # All original cuts here are already known to be open.
-                        self.add([self.closed_cut(s) for s in sorted(new_cuts - original)])
-                        constrained += 1
-        return constrained
+        removed = original - color_zero
+        signatures = set()
+        for adjacent in swap_ball(blocks, radius):
+            new_cuts = set(cuts(adjacent))
+            if color_zero.isdisjoint(new_cuts):
+                # Every original cut that color zero crosses is open for all colors.
+                signatures.add(tuple(sorted(new_cuts - removed)))
+        for signature in sorted(signatures):
+            self.add([self.closed_cut(s) for s in signature])
+        return len(signatures)
 
     def coloring(self, model):
         selected = set(lit for lit in model if lit > 0)
@@ -112,6 +103,28 @@ class Encoding:
 
 def cuts(blocks):
     return list(blocks) + [a | b for a, b in combinations(blocks, 2)]
+
+
+def swap_ball(blocks, radius):
+    start = tuple(sorted(blocks))
+    seen = {start}
+    frontier = {start}
+    for _ in range(radius):
+        next_frontier = set()
+        for current in sorted(frontier):
+            for i, j in combinations(range(5), 2):
+                left = [v for v in range(15) if current[i] & (1 << v)]
+                right = [v for v in range(15) if current[j] & (1 << v)]
+                for u in left:
+                    for v in right:
+                        adjacent = list(current)
+                        change = (1 << u) | (1 << v)
+                        adjacent[i] ^= change
+                        adjacent[j] ^= change
+                        next_frontier.add(tuple(sorted(adjacent)))
+        frontier = next_frontier - seen
+        seen.update(frontier)
+        yield from sorted(frontier)
 
 
 def witnesses(colors, rng, batch):
@@ -136,6 +149,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--conflicts', type=int, default=100000, help='per SAT call')
     parser.add_argument('--profile', type=int, choices=range(14), help='restrict to one rooted near-witness type')
+    parser.add_argument('--swap-radius', type=int, choices=(1, 2), default=1,
+                        help='constrain layouts reachable within this many exchanges')
     parser.add_argument('--batch', type=int, default=64)
     parser.add_argument('--cnf', type=Path, help='save final relaxation for an external proof-producing solver')
     args = parser.parse_args()
@@ -148,7 +163,7 @@ def main():
             profile = list(profiles())[args.profile]
             blocks = representative(profile)
             enc.require_unique_failure(blocks)
-            print('One-swap witnesses constrained:', enc.block_swaps(blocks), flush=True)
+            print('Distinct swap constraints:', enc.block_swaps(blocks, args.swap_radius), flush=True)
         models = 0
         blocked = 0
         while True:
