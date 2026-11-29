@@ -1,4 +1,4 @@
-// Verify witnesses for rooted colorings within eleven changed edges of an STS(15).
+// Verify witnesses for rooted colorings within twelve changed edges of an STS(15).
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -16,7 +16,7 @@ using Factor = std::array<int, 15>; // The missing vertex is its own partner.
 using Layout = std::array<int, 15>; // Vertex -> triple index.
 using Mask = std::uint64_t;
 constexpr int vertices = (1 << 15) - 1;
-constexpr int budget = 11;
+constexpr int budget = 12;
 
 bool connected(const Factor& factor, const Layout& layout) {
     int components[5] = {1, 2, 4, 8, 16};
