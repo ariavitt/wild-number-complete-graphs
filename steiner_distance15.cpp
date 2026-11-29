@@ -1,4 +1,4 @@
-// Verify witnesses for rooted colorings within twelve changed edges of an STS(15).
+// Verify witnesses for rooted colorings within fourteen changed edges of an STS(15).
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -16,7 +16,7 @@ using Factor = std::array<int, 15>; // The missing vertex is its own partner.
 using Layout = std::array<int, 15>; // Vertex -> triple index.
 using Mask = std::uint64_t;
 constexpr int vertices = (1 << 15) - 1;
-constexpr int budget = 12;
+constexpr int budget = 14;
 
 bool connected(const Factor& factor, const Layout& layout) {
     int components[5] = {1, 2, 4, 8, 16};
@@ -33,7 +33,7 @@ bool connected(const Factor& factor, const Layout& layout) {
 }
 
 struct Candidate {
-    Factor mates;
+    std::array<Mask, 2> edges;
     int changes;
     Mask witnesses;
 };
@@ -112,7 +112,15 @@ struct Check {
             auto visit = [&](auto&& self, int left, int changes) -> void {
                 if (changes > budget - 2*(k-1)) return;
                 if (!left) {
-                    if (changes >= 2) options[i].push_back({f, changes, witnesses(f)});
+                    if (changes < 2) return;
+                    std::array<Mask, 2> edges{};
+                    for (int v = 0; v < 15; ++v) {
+                        int u = f[v];
+                        if (u >= v) continue;
+                        int index = v*(v-1)/2 + u;
+                        edges[index / 64] |= Mask(1) << (index % 64);
+                    }
+                    options[i].push_back({edges, changes, witnesses(f)});
                     return;
                 }
                 int u = __builtin_ctz(static_cast<unsigned>(left));
@@ -128,8 +136,10 @@ struct Check {
             if (options[i].empty()) return;
         }
 
-        std::array<int, 15> used{};
-        auto combine = [&](auto&& self, int i, int changes, Mask common) -> void {
+        std::sort(options.begin(), options.end(), [](const auto& a, const auto& b) {
+            return a.size() < b.size();
+        });
+        auto combine = [&](auto&& self, int i, int changes, Mask common, Mask low, Mask high) -> void {
             if (i == k) {
                 if (!common) throw std::runtime_error("recoloring lacks a certified witness");
                 ++alternatives;
@@ -139,18 +149,11 @@ struct Check {
             for (const Candidate& f : options[i]) {
                 int next = changes + f.changes;
                 if (next + 2*(k-i-1) > budget) continue;
-                bool overlap = false;
-                for (int u = 0; u < 15; ++u)
-                    if (u < f.mates[u] && (used[u] & (1 << f.mates[u]))) overlap = true;
-                if (overlap) continue;
-                for (int u = 0; u < 15; ++u)
-                    if (u < f.mates[u]) used[u] |= 1 << f.mates[u];
-                self(self, i+1, next, common & f.witnesses);
-                for (int u = 0; u < 15; ++u)
-                    if (u < f.mates[u]) used[u] ^= 1 << f.mates[u];
+                if ((low & f.edges[0]) || (high & f.edges[1])) continue;
+                self(self, i+1, next, common & f.witnesses, low | f.edges[0], high | f.edges[1]);
             }
         };
-        combine(combine, 0, 0, ~Mask(0));
+        combine(combine, 0, 0, ~Mask(0), 0, 0);
     }
 
     void run() {
