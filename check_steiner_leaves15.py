@@ -1,4 +1,4 @@
-"""Check the exceptional six- and nine-edge leaves with thirteen single triples."""
+"""Check the exceptional six- and nine-edge leaves using prescribed single-triple counts."""
 from collections import Counter
 from itertools import combinations
 
@@ -8,7 +8,7 @@ from check_steiner_hexagon15 import triangle, decompositions
 CYCLE = {tuple(sorted((i, (i+1) % 6))) for i in range(6)}
 
 
-def completion_distances(leave):
+def completion_distances(leave, single_count=13, redraws=None):
     first_new = 1 + max(b for a, b in leave)
     heavy = [triangle(*t) for t in combinations(range(first_new), 3)
              if len(triangle(*t) & leave) >= 2]
@@ -19,7 +19,7 @@ def completion_distances(leave):
             if set(doubles).intersection(singles):
                 continue
             residual = leave | outside
-            if len(singles) != 13 or len(doubles) != 13 - len(leave):
+            if len(singles) != single_count or len(doubles) != single_count - len(leave):
                 raise ArithmeticError("inconsistent multiplicities")
             weights = dict.fromkeys(singles, 1)
             weights.update(dict.fromkeys(doubles, 2))
@@ -27,20 +27,29 @@ def completion_distances(leave):
                         for lines in decompositions(residual)), default=-1)
             if best < 0:
                 raise ArithmeticError("residual graph has no Steiner completion")
-            distances[len(residual) - best] += 1
+            distance = len(residual) - best
+            distances[distance] += 1
+            if redraws is not None and distance > 14:
+                # Use a deterministic completion for the embedding check.
+                lines = min(tuple(sorted(tuple(sorted({v for e in t for v in e}))
+                                         for t in cover))
+                            for cover in decompositions(residual))
+                redraws.add(lines)
 
     def one_edge(remaining, singles, outside, next_vertex):
         if not remaining:
-            if len(singles) == 13:
-                complete(singles, outside)
-            elif len(singles) == 12:
-                # The last triple can use up to three previously unnamed vertices.
-                for vertices in combinations(range(min(15, next_vertex + 3)), 3):
+            def add_zero(lines, pairs, first_unused):
+                if len(lines) == single_count:
+                    complete(lines, pairs)
+                    return
+                for vertices in combinations(range(min(15, first_unused + 3)), 3):
+                    new = tuple(v for v in vertices if v >= first_unused)
+                    if new != tuple(range(first_unused, first_unused + len(new))):
+                        continue
                     t = triangle(*vertices)
-                    if t.isdisjoint(leave | outside):
-                        complete(singles + [t], outside | t)
-            else:
-                raise ArithmeticError("more than one zero-edge triple required")
+                    if t.isdisjoint(leave | pairs):
+                        add_zero(lines + [t], pairs | t, first_unused + len(new))
+            add_zero(singles, outside, next_vertex)
             return
         a, b = remaining[0]
         for c in range(min(15, next_vertex + 1)):
@@ -52,7 +61,7 @@ def completion_distances(leave):
                          max(next_vertex, c+1))
 
     def choose_heavy(i, singles, outside, demand):
-        slots = 13 - len(singles)
+        slots = single_count - len(singles)
         # A remaining triple ordinarily supplies one incidence. Count the
         # largest possible extra contribution from all unprocessed heavy triples.
         bonus = sum(len(t & leave) - 1 for t in heavy[i:])

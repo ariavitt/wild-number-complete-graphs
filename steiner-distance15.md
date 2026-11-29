@@ -1,6 +1,6 @@
 # Ten edges within distance fourteen of a Steiner coloring
 
-**Theorem.** In a minimum proper coloring of K₁₅, label each color by the vertex it misses. If at most thirteen triples are closed by exactly one color, ten wild edges suffice. A counterexample on K₁₆ requires at least 56 four-sets closed by exactly one color.
+**Theorem.** In a minimum proper coloring of K₁₅, label each color by the vertex it misses. If at most fourteen triples are closed by exactly one color, ten wild edges suffice. A counterexample on K₁₆ requires at least 60 four-sets closed by exactly one color.
 
 The computational ingredient also applies independently of the hypothesis on closed triples. Given a Steiner triple system on 15 vertices, color edge xy by the third vertex of the line through x and y. Every minimum proper coloring that differs from this coloring on at most fourteen edges, with colors labeled by their missing vertices, has a ten-edge witness.
 
@@ -46,11 +46,33 @@ Let a single triple use r leave edges. First choose a subset of all triangles wi
 
 The outside pairs of the single triples are precisely the pairs of the double triples. Decomposing those pairs in all possible ways recovers every candidate set of doubles. For each candidate, maximize the retained edge colors over triangle decompositions of the union of the outside pairs and L, using the same weights as for h = 12. No candidate survives on the sixteen nine-edge placements. On the six-cycle, eight enumerated templates have minimum completion distance twelve and six have minimum distance fourteen when the multiplicity-three lines are retained. The radius-fourteen check below covers all of them. [Local enumeration](check_steiner_leaves15.py)
 
-For h = 14 the same radius also settles every case in which L decomposes into triangles: completing those triangles costs at most h edge changes. Thus a counterexample with exactly fourteen singly closed triples would require a nondecomposable leave. Since |E(L)| = 14 − d is a multiple of three and an even graph with zero or three edges decomposes into triangles, only leave sizes 6, 9 and 12 remain at this boundary.
+## The boundary case h = 14
+
+Here |E(L)| = 14 − d is divisible by three. Completing a triangle decomposition of L changes at most fourteen edges, within the verified radius. The only possible nondecomposable leave sizes are six, nine and twelve.
+
+**Nine and twelve edges.** An even simple graph with nine edges decomposes into cycles with lengths 9, 5+4, 6+3 or 3+3+3. The last case already decomposes into triangles. For each of the other three possibilities, fix the first cycle, choose any subset of its vertices to lie on the second, introduce the requisite number of new points, and try every cyclic order. Discard repeated edges. This gives 60 distinct labeled edge sets before testing triangle decomposability; isomorphic graphs can occur more than once. For every nondecomposable chart the single- and double-triple enumeration described above, with fourteen singles and all remaining zero-edge triples allowed, gives no surviving template.
+
+For twelve edges there are 36 incidences with fourteen single triples. If k single triples are triangles of L, the incidence count is at most 28 + k, so L contains at least eight distinct triangles. Remove one. Its even nine-edge remainder is either triangle decomposable, in which case L is too, or occurs in the charts just described. Reattaching an edge-disjoint triangle in all ways yields 1,835 labeled charts. Every chart containing at least eight triangles decomposes into triangles. [Chart and multiplicity checks](check_steiner_fourteen15.py)
+
+**Six edges.** Only the six-cycle needs a further test. Enumerating fourteen single triples as for h = 13 now allows up to two single triples avoiding the cycle. The checker adds these recursively and tests all placements on existing and fresh vertices. Every surviving template has eight double triples. Together with the six leave edges their pairs form a graph G with thirty edges. All other pairs belong to unchanged multiplicity-three lines.
+
+| Minimum changes on G with the outside lines fixed | Enumerated templates |
+| ---: | ---: |
+| 13 | 66 |
+| 14 | 714 |
+| 15 | 204 |
+| 16 | 138 |
+| 18 | 84 |
+
+The first two rows are within the verified radius. For each template in the other three rows, choose the lexicographically first triangle decomposition of G. Its ten triangles, together with the outside lines, define a full Steiner system. This produces 127 distinct labeled lists of ten lines. The original coloring agrees with this Steiner coloring on every edge outside G. [Generator](check_steiner_fourteen15.py)
+
+**Checking all colorings on the thirty edges.** Embed each ten-line pattern into every catalog system by an injective point map preserving its lines. Whenever two points of a line are assigned, the third is forced; whenever another free image is needed, try every unused point. This gives 54,557 embeddings and 3,046 distinct sets of ten image lines counted across the 80 base systems. Completeness of the catalog and simultaneous relabeling of missing colors justify using only these bases.
+
+For each image, retain the base coloring off G. For color c the free vertices are precisely the neighbors of c in G: each erased Steiner line through c frees its opposite pair in that matching. All other vertices retain their original partners or, for c itself, remain unmatched. Enumerate every perfect matching of those free vertices using edges of G. Each resulting color matching is tested for connectivity against the base system's bank of 64 five-triple partitions. For each tuple of choices, one per color, verify that the sets of successful partitions have a common member. This check even allows distinct colors to choose the same edge, so it covers all proper redraws. A branch terminates early if some surviving partition works for every choice of every remaining color. Every image passed. Reversing the initial order of pattern lines reproduced the embedding and image counts. [Embedding and connectivity checker](steiner_distance15.cpp)
 
 ## Consequence for K₁₆
 
-On K₁₆, deleting any vertex from a counterexample gives a K₁₅ counterexample: a successful partition after deletion would still connect every color when the deleted vertex returns as a leaf in that color. At each deleted vertex at least fourteen triples must therefore be singly closed. Adding that vertex to a triple gives a four-set closed by the same colors in the completed matchings. Each such four-set is counted at its four vertices, giving at least 16 · 14 / 4 = 56.
+On K₁₆, deleting any vertex from a counterexample gives a K₁₅ counterexample: a successful partition after deletion would still connect every color when the deleted vertex returns as a leaf in that color. At each deleted vertex at least fifteen triples must therefore be singly closed. Adding that vertex to a triple gives a four-set closed by the same colors in the completed matchings. Each such four-set is counted at its four vertices, giving at least 16 · 15 / 4 = 60.
 
 ## Coverage of the finite check
 
@@ -72,4 +94,6 @@ python3 check_steiner_hexagon15.py
 python3 check_steiner_leaves15.py
 c++ -O3 -std=c++17 steiner_distance15.cpp -o /tmp/wild-steiner-distance15
 /tmp/wild-steiner-distance15 steiner15-systems.txt
+python3 check_steiner_fourteen15.py /tmp/wild-redraw14.txt
+/tmp/wild-steiner-distance15 steiner15-systems.txt /tmp/wild-redraw14.txt
 ```

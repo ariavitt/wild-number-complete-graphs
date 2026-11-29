@@ -20,4 +20,6 @@ c++ -O3 -std=c++17 swap15.cpp -o "$work/swap15"
 python3 check_swap15.py "$work/swap15"
 c++ -O3 -std=c++17 steiner_distance15.cpp -o "$work/steiner_distance15"
 "$work/steiner_distance15" steiner15-systems.txt
+python3 check_steiner_fourteen15.py "$work/redraw14.txt"
+"$work/steiner_distance15" steiner15-systems.txt "$work/redraw14.txt"
 python3 verify.py

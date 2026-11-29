@@ -6,6 +6,7 @@
 #include <iostream>
 #include <numeric>
 #include <random>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -182,20 +183,177 @@ struct Check {
     }
 };
 
+using Line = std::array<int, 3>;
+using Pattern = std::vector<Line>;
+
+struct RedrawCheck {
+    Check& check;
+    std::array<std::array<int, 15>, 15> line_id{};
+    std::set<Mask> checked;
+    long long embeddings = 0;
+
+    explicit RedrawCheck(Check& base_check) : check(base_check) {
+        int index = 0;
+        for (int a = 0; a < 15; ++a)
+            for (int b = a+1; b < 15; ++b) {
+                int c = check.base[a][b];
+                if (c <= b) continue;
+                for (int u : {a,b,c}) for (int v : {a,b,c})
+                    if (u != v) line_id[u][v] = index;
+                ++index;
+            }
+        if (index != 35) throw std::runtime_error("invalid system size");
+    }
+
+    void verify_image(Mask lines) {
+        ++embeddings;
+        if (!checked.insert(lines).second) return;
+        std::array<int, 15> neighbors{};
+        for (int u = 0; u < 15; ++u)
+            for (int v = 0; v < 15; ++v)
+                if (u != v && (lines & (Mask(1) << line_id[u][v])))
+                    neighbors[u] |= 1 << v;
+
+        // Allow independent choices for each color, including incompatible ones.
+        // A common layout in every tuple proves the result for proper redraws.
+        std::vector<std::vector<Mask>> options;
+        for (int c = 0; c < 15; ++c) {
+            if (!neighbors[c]) continue;
+            Factor f = check.base[c];
+            std::set<Mask> choices;
+            auto match = [&](auto&& self, int left) -> void {
+                if (!left) {
+                    choices.insert(check.witnesses(f));
+                    return;
+                }
+                int u = __builtin_ctz(static_cast<unsigned>(left));
+                int rest = left ^ (1 << u);
+                for (int partners = neighbors[u] & rest; partners; partners &= partners-1) {
+                    int v = __builtin_ctz(static_cast<unsigned>(partners));
+                    f[u] = v;
+                    f[v] = u;
+                    self(self, rest ^ (1 << v));
+                }
+            };
+            match(match, neighbors[c]);
+            if (choices.empty()) throw std::runtime_error("missing base matching");
+            options.emplace_back(choices.begin(), choices.end());
+        }
+        std::vector<Mask> suffix(options.size()+1, ~Mask(0));
+        for (int i = int(options.size())-1; i >= 0; --i) {
+            suffix[i] = suffix[i+1];
+            for (Mask m : options[i]) suffix[i] &= m;
+        }
+        auto visit = [&](auto&& self, unsigned i, Mask common) -> void {
+            if (common & suffix[i]) return;
+            if (!common) throw std::runtime_error("uncovered matching tuple");
+            for (Mask m : options.at(i)) self(self, i+1, common & m);
+        };
+        visit(visit, 0, ~Mask(0));
+    }
+
+    void embed(const Pattern& pattern) {
+        // Process a line as soon as two of its points are known, forcing the third.
+        // Store this order once. It is independent of the target system.
+        std::vector<Line> steps;
+        int known = 0;
+        Pattern remaining = pattern;
+        while (!remaining.empty()) {
+            auto known_count = [&](Line t) {
+                int count = 0;
+                for (int x : t) count += (known >> x) & 1;
+                return count;
+            };
+            auto it = std::max_element(remaining.begin(), remaining.end(),
+                [&](Line a, Line b) { return known_count(a) < known_count(b); });
+            Line t = *it;
+            remaining.erase(it);
+            std::stable_sort(t.begin(), t.end(), [&](int x, int y) {
+                return ((known >> x) & 1) > ((known >> y) & 1);
+            });
+            for (int x : t) known |= 1 << x;
+            steps.push_back(t);
+        }
+        Factor image;
+        image.fill(-1);
+        auto visit = [&](auto&& self, unsigned i, int used, Mask lines) -> void {
+            if (i == steps.size()) {
+                verify_image(lines);
+                return;
+            }
+            auto [a,b,c] = steps[i];
+            for (int point : {a,b}) {
+                if (image[point] >= 0) continue;
+                for (int free = vertices ^ used; free; free &= free-1) {
+                    int v = __builtin_ctz(static_cast<unsigned>(free));
+                    image[point] = v;
+                    self(self, i, used | (1 << v), lines);
+                }
+                image[point] = -1;
+                return;
+            }
+            int x = image[a], y = image[b], z = check.base[x][y];
+            Mask next = lines | (Mask(1) << line_id[x][y]);
+            if (image[c] >= 0) {
+                if (image[c] == z) self(self, i+1, used, next);
+            } else if (!(used & (1 << z))) {
+                image[c] = z;
+                self(self, i+1, used | (1 << z), next);
+                image[c] = -1;
+            }
+        };
+        visit(visit, 0, 0, 0);
+    }
+};
+
 int main(int argc, char** argv) {
-    if (argc != 2) throw std::runtime_error("expected path to catalog");
+    if (argc != 2 && argc != 3) throw std::runtime_error("expected catalog and optional redraw patterns");
+    std::vector<Pattern> patterns;
+    if (argc == 3) {
+        std::ifstream input(argv[2]);
+        std::string row;
+        while (std::getline(input, row)) {
+            Pattern pattern;
+            std::istringstream stream(row);
+            std::string token;
+            while (stream >> token) {
+                if (token.size() != 3) throw std::runtime_error("bad pattern line");
+                Line t;
+                for (int j = 0; j < 3; ++j)
+                    t[j] = int(std::string("0123456789abcde").find(token[j]));
+                if (!(0 <= t[0] && t[0] < t[1] && t[1] < t[2] && t[2] < 15))
+                    throw std::runtime_error("invalid pattern point");
+                pattern.push_back(t);
+            }
+            if (pattern.size() != 10) throw std::runtime_error("expected ten lines");
+            patterns.push_back(pattern);
+        }
+        if (patterns.empty()) throw std::runtime_error("missing redraw patterns");
+    }
+    long long images = 0, embeddings = 0;
     std::ifstream file(argv[1]);
     std::string line;
     int systems = 0;
     long long palettes = 0, alternatives = 0;
     while (std::getline(file, line)) {
         Check check(line);
-        check.run();
+        if (patterns.empty()) check.run();
+        else {
+            RedrawCheck redraw(check);
+            for (const auto& pattern : patterns) redraw.embed(pattern);
+            images += redraw.checked.size();
+            embeddings += redraw.embeddings;
+        }
         ++systems;
         palettes += check.palettes;
         alternatives += check.alternatives;
     }
     if (systems != 80) throw std::runtime_error("incomplete catalog");
+    if (!patterns.empty()) {
+        std::cout << systems << " systems, " << patterns.size() << " patterns, "
+                  << embeddings << " embeddings, " << images << " distinct images across bases\n";
+        return 0;
+    }
     std::cout << systems << " systems, " << palettes << " palettes, " << alternatives
               << " nonidentity recolorings within distance " << budget << '\n';
 }
