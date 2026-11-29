@@ -1,4 +1,4 @@
-// Verify witnesses for rooted colorings within fourteen changed edges of an STS(15).
+// Verify witnesses for rooted colorings within fifteen changed edges of an STS(15).
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -17,7 +17,7 @@ using Factor = std::array<int, 15>; // The missing vertex is its own partner.
 using Layout = std::array<int, 15>; // Vertex -> triple index.
 using Mask = std::uint64_t;
 constexpr int vertices = (1 << 15) - 1;
-constexpr int budget = 14;
+constexpr int budget = 15;
 
 bool connected(const Factor& factor, const Layout& layout) {
     int components[5] = {1, 2, 4, 8, 16};
@@ -325,7 +325,7 @@ int main(int argc, char** argv) {
                     throw std::runtime_error("invalid pattern point");
                 pattern.push_back(t);
             }
-            if (pattern.size() != 10) throw std::runtime_error("expected ten lines");
+            if (pattern.size() < 9 || pattern.size() > 10) throw std::runtime_error("expected nine or ten lines");
             patterns.push_back(pattern);
         }
         if (patterns.empty()) throw std::runtime_error("missing redraw patterns");

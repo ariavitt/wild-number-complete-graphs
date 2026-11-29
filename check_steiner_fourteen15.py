@@ -24,15 +24,20 @@ def add_cycle(graph, size):
                     yield graph | extra
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output', type=Path)
-    args = parser.parse_args()
+def leave_charts():
     # A decomposable nine-edge graph followed by a triangle is already covered.
     nine = {cycle(tuple(range(9)))}
     nine.update(add_cycle(cycle(tuple(range(5))), 4))
     nine.update(add_cycle(frozenset(CYCLE), 3))
     twelve = {g for base in nine for g in add_cycle(base, 3)}
+    return nine, twelve
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    args = parser.parse_args()
+    nine, twelve = leave_charts()
     for g in twelve:
         vertices = {v for e in g for v in e}
         triangles = sum(triangle(*t) <= g for t in combinations(vertices, 3))

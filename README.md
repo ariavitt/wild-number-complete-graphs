@@ -79,4 +79,4 @@ For one explicit coloring, it is also verified that even exact probabilities of 
 
 NOELOO6’s bound for layouts clearing all two-triple cuts gives a separate reduction of the K₁₅ counterexample search to five profiles with a single isolated triple. All five now have checked examples requiring two exchanges from a designated starting layout. [Five-profile reduction, examples and SAT constraints](rooted-search15.md)
 
-A ten-edge witness exists for every minimum proper coloring of K₁₅ with at most fourteen singly closed triples. Any counterexample on K₁₆ needs at least 60 singly closed four-sets. The finite check also covers every coloring within fourteen changed edges of a Steiner coloring. [Proof, catalog and replay commands](steiner-distance15.md)
+A ten-edge witness exists for every minimum proper coloring of K₁₅ with at most fourteen singly closed triples. Any counterexample on K₁₆ needs at least 60 singly closed four-sets. The finite check also covers every coloring within fifteen changed edges of a Steiner coloring. With exactly fifteen singly closed triples, only a six-cycle leave remains open. [Proof, catalog and replay commands](steiner-distance15.md)
