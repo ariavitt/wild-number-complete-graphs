@@ -1,6 +1,6 @@
 # Ten edges within distance twenty-seven of a Steiner coloring
 
-**Theorem.** In a minimum proper coloring of K₁₅, label each color by the vertex it misses. If at most eighteen triples are closed by exactly one color, ten wild edges suffice. A counterexample on K₁₆ requires at least 76 four-sets closed by exactly one color.
+**Theorem.** In a minimum proper coloring of K₁₅, label each color by the vertex it misses. If at most nineteen triples are closed by exactly one color, ten wild edges suffice. A counterexample on K₁₆ requires at least 80 four-sets closed by exactly one color.
 
 The computational ingredient also applies independently of the hypothesis on closed triples. Given a Steiner triple system on 15 vertices, color edge xy by the third vertex of the line through x and y. Every minimum proper coloring that differs from this coloring on at most twenty-seven edges, with colors labeled by their missing vertices, has a ten-edge witness.
 
@@ -196,13 +196,41 @@ For nine leave edges, select every feasible subset of triples meeting the leave 
 
 Every exterior completion in the table passed the ten-edge witness check. Thus at h = 19 a counterexample would require a six-cycle leave.
 
+## Nineteen singly closed triples and a six-cycle leave
+
+The six-cycle has eighteen incidences with the nineteen singles. If w single triples cover two cycle edges, exactly 18 − 2w cover one and 1 + w cover none. A two-edge single consists of a cycle vertex and its two neighbors. Mark its center on the six-cycle. The 64 choices of marked vertices have 13 orbits under rotations and reflections. For each orbit the simultaneous search fills the one-edge singles, the zero-edge singles and the thirteen doubles as at the previous boundary. Every resulting residual graph has 6 + 3 · 13 = 45 edges. The following counts are up to vertex relabeling within a row. The same graph can occur in more than one row. [Generator](sixcycle16.cpp) · [Orbit and union checks](check_steiner_hexagon19.py)
+
+| Number of marked centers | Representative masks | Residual classes in the corresponding masks |
+| ---: | --- | --- |
+| 0 | 0 | 0 |
+| 1 | 1 | 1,594 |
+| 2 | 3, 5, 9 | 29,392 · 42,403 · 22,940 |
+| 3 | 7, 11, 21 | 130,547 · 440,848 · 165,352 |
+| 4 | 15, 23, 27 | 527,686 · 947,216 · 556,074 |
+| 5 | 31 | 2,035,173 |
+| 6 | 63 | 871,916 |
+
+The union contains **3,573,886** distinct graphs. In each graph G and color c, the local edges of color c must form a perfect matching on the neighbors of c using edges of G. Every residual edge has exactly one owner. The checker removes an option if it uses an edge required by another color or omits an edge that only this color can own. It repeats these deductions and rejects a graph if a color has no option or if an edge has no possible owner. This rules out 28,796 graphs locally. The exterior triangle search uses the same isolated-point symmetry as at h = 17. [Exterior and connectivity checker](steiner_exteriors15.cpp)
+
+**Finding a partition for a whole exterior completion.** Fix the exterior lines. For each three- or six-point shore S, test whether some color c can close it. The unmatched point c must be inside an odd shore and outside an even one. Every fixed edge of c must stay on one side. Write N for the neighbors of c in G. Both induced graphs on N ∩ S and N ∖ S must have perfect matchings. The last condition is tested by pairing the least remaining point with each available neighbor in turn. These conditions include every possible closing matching of c, even when different colors would make incompatible choices.
+
+Search for five disjoint triples by always choosing the triple containing the least unused vertex. Reject a block, or its union with an earlier block, if it can be closed. In any disconnected graph on the five contracted blocks, a component has at most two blocks. Thus a partition passing these tests works for every admissible local matching. The checker independently contracts the five triples and traverses the actual matching edges for each color option. Where the universal search fails, the earlier bank of partitions and the search over compatible matching tuples provide certificates. Branches assigning the same residual edge to different colors can be discarded.
+
+Of the union, 1,697,604 graphs admitted both local options and an exterior completion after the deductions. All **13,377,863** exterior completions visited after symmetry reduction passed, with 188 requiring branching on local matching choices. As a cross-check, the earlier checker, run on all 1,594 graphs for a single marked center, verified the same 6,691 exterior completions across 831 graphs. Combining the six-cycle check with the preceding nine-, twelve-, fifteen- and eighteen-edge cases proves that ten edges suffice at h = 19.
+
+## A restriction at twenty singles
+
+An eighteen-edge leave at h = 20 has exactly two doubles. The residual graph G has 24 edges and all its degrees are even. A vertex incident to a leave edge sees the other three points needed to complete that edge in three distinct singles, so has degree at least four. A degree-two vertex incident only to double edges would have to repeat the same triple to supply a single on either edge. This is impossible. A degree-four vertex incident to just one double is also impossible: its two leave edges force all three other neighbors as third points, using each incident double edge twice in singles. A degree-four vertex outside both doubles has a five-clique as its closed neighborhood.
+
+The two doubles share at most one vertex. At least four vertices are therefore incident to exactly one double and have degree at least six. The degree sum of 48 gives at most ten active vertices, and 24 edges require at least eight. At most one degree-four vertex can be the intersection of the doubles. Two adjacent degree-four vertices outside both doubles have identical closed neighborhoods. Consequently these vertices split into cliques of size j ≤ 5, each joined to a clique on 5 − j other vertices. Here the other vertices are high-degree vertices or the possible exceptional degree-four vertex.
+
+The generator tries 8, 9 and 10 active vertices, all even degree lists summing to 48 with at least four high degrees, and both possibilities for the exceptional vertex when a degree-four vertex exists. It partitions the remaining low vertices into groups, attaches each group to every possible choice of its neighbors, and fills the remaining edges among the other vertices to meet their degrees. Up to relabeling this gives four graphs, on 8, 9, 9 and 10 points. One is ruled out locally and two admit exterior completions. All 98,688 exterior completions after symmetry reduction passed the direct connectivity checks. At h = 20 a counterexample would therefore require a nondecomposable leave with 6, 9, 12 or 15 edges. [Degree enumeration](check_steiner_twodoubles15.py) · [Exterior checker](steiner_exteriors15.cpp)
+
 ## Consequence for K₁₆
 
-Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample: a successful partition after deletion would still connect every color when the deleted vertex returns as a leaf of that color. At each deleted vertex at least nineteen triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Each such four-set is counted at its four vertices, giving at least **16 · 19 / 4 = 76**.
+Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
 
-Equality imposes a further restriction. If a counterexample had exactly 76 singly closed four-sets, every deletion would have h = 19. Its leave would be a six-cycle, giving d = 19 − 6 = 13 and t = (105 − 19 − 2 · 13) / 3 = 20. Counting over the sixteen roots gives exactly 52 four-sets closed by two colors and 80 closed by three.
-
-Take as triangular faces those triples of K₁₆ contained in no four-set closed by two or more colors. At a vertex v, the pair ab is in the link of these faces precisely when ab is a leave edge after deleting v. Indeed, a double or triple line through ab after deletion corresponds to a four-set containing v,a,b closed by the same colors before deletion. Thus every vertex link is a six-cycle. Each of the sixteen vertices has six incident edges and six incident faces, giving 48 distinct edges and 32 faces. Every edge lies in exactly two faces, since its other endpoint has degree two in the link. In particular, each connected component is a closed triangulated surface of Euler characteristic zero: within a component with V vertices these same counts give E = 3V and F = 2V.
+At equality every deletion has h = 20. Count the triples on sixteen vertices contained in no four-set closed by two or more colors, and call their number F. The leave after deleting v consists of precisely the pairs ab for which vab is such a triple. Its size ℓᵥ belongs to {6, 9, 12, 15}, and ∑ᵥ ℓᵥ = 3F. Since dᵥ = 20 − ℓᵥ, the number of doubly closed four-sets is (320 − 3F)/4. The identity h + 2d + 3t = 105 gives 60 + F/2 triply closed four-sets. In particular, F is a multiple of four between 32 and 80. At F = 32 every leave is a six-cycle. The F triples then form a triangulated surface, possibly disconnected: each vertex has a six-cycle link, and every edge lies in two faces. There are sixteen vertices, 48 edges and 32 faces.
 
 ## Catalog and earlier distance-fifteen check
 
@@ -248,4 +276,8 @@ python3 check_steiner_sixteen15.py --nineteen-large-leaves /tmp/wild-large19.txt
 python3 check_steiner_sixteen15.py --export-nine-edge-seeds 19 /tmp/wild-seeds19.txt
 /tmp/wild-sixcycle16 /tmp/wild-nine19.txt 19 /tmp/wild-seeds19.txt
 /tmp/wild-exteriors15 /tmp/wild-nine19.txt --isolate-symmetry
+python3 check_steiner_hexagon19.py /tmp/wild-sixcycle16 /tmp/wild-hexagon19.txt --jobs 4
+/tmp/wild-exteriors15 /tmp/wild-hexagon19.txt --proper-symmetry
+python3 check_steiner_twodoubles15.py /tmp/wild-twodoubles20.txt
+/tmp/wild-exteriors15 /tmp/wild-twodoubles20.txt --proper-symmetry
 ```

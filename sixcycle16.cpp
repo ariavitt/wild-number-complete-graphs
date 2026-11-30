@@ -163,13 +163,18 @@ struct Generator {
             edge(pairs[0],a,v); edge(pairs[0],b,v);
         }
     }
-    void wedge_set(int mask) {
+    static int least_wedge_image(int mask) {
+        int least=mask;
         for (int s : {-1,1}) for (int shift=0; shift<6; ++shift) {
             int image=0;
             for (int i=0; i<6; ++i)
                 if (mask & (1<<i)) image |= 1<<((shift+s*i+6)%6);
-            if (image<mask) return;
+            least=std::min(least,image);
         }
+        return least;
+    }
+    void wedge_set(int mask) {
+        if (mask!=least_wedge_image(mask)) return;
         request_count=0;
         pairs[0].fill(0);
         for (int i=0; i<6; ++i) {
@@ -209,12 +214,19 @@ struct Generator {
 };
 
 int main(int argc,char** argv) {
-    if (argc<2 || argc>4) throw std::runtime_error("expected output [single count [nine-edge seed file]]");
+    bool wedge_case = argc==5 && std::string(argv[3])=="--wedges";
+    if (argc<2 || (argc>4 && !wedge_case))
+        throw std::runtime_error("expected output [single count [nine-edge seed file | --wedges mask]]");
     int singles = argc>=3 ? std::stoi(argv[2]) : 16;
-    if (singles<16 || singles>19 || (singles==19 && argc!=4))
-        throw std::runtime_error("expected 16 to 18 singles, or 19 with a nine-edge seed file");
+    if (singles<16 || singles>19 || (singles==19 && argc!=4 && !wedge_case))
+        throw std::runtime_error("expected 16 to 18 singles, or 19 with a nine-edge seed file or wedge mask");
     Generator g(singles);
-    if (argc==4) {
+    if (wedge_case) {
+        int mask=std::stoi(argv[4]);
+        if (singles!=19 || mask<0 || mask>=64)
+            throw std::runtime_error("invalid wedge mask");
+        g.wedge_set(Generator::least_wedge_image(mask));
+    } else if (argc==4) {
         g.nine_edge_seeds(argv[3]);
     } else {
         for (int w=18-singles; w<=6; ++w) {

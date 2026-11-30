@@ -29,7 +29,7 @@ python3 search_counterexample15.py --profile 8 --swap-radius 2 --conflicts 30000
 
 ## Multiplicities of closed triples
 
-**A counterexample on K₁₅ requires at least seven triples closed by exactly one color. A counterexample on K₁₆ requires at least 28 four-sets closed by exactly one color.** These strengthen the respective fixed-triple bounds of four and 16 above. A subsequent Steiner completion argument raises the bounds to nineteen and 76. [Proof and finite check](steiner-distance15.md)
+**A counterexample on K₁₅ requires at least seven triples closed by exactly one color. A counterexample on K₁₆ requires at least 28 four-sets closed by exactly one color.** These strengthen the respective fixed-triple bounds of four and 16 above. A subsequent Steiner completion argument raises the bounds to twenty and 80. [Proof and finite check](steiner-distance15.md)
 
 Label the colors of K₁₅ by their missing vertices. Let m(T) count the colors closing a triple T, and let h, d, t count triples of multiplicity one, two, three respectively. Each edge xy of color c contributes one occurrence of the triple {x,y,c}. This counts all closures since a matching that closes an odd triple must miss one of its vertices and pair the other two. In particular h + 2d + 3t = 105.
 

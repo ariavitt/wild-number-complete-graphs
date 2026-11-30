@@ -42,16 +42,91 @@ struct Layouts {
     }
 };
 
+// Test cuts against all local matchings without enumerating their Cartesian
+// product. The exterior lines are complete when this search is called.
+struct UniformPartition {
+    const Graph& residual;
+    std::array<signed char,1<<15> matchable{}, cut_status{};
+    std::array<Graph,15> fixed_partner{};
+    std::array<int,5> blocks{};
+
+    explicit UniformPartition(const Graph& graph) : residual(graph) { matchable[0]=1; }
+
+    bool can_match(int points) {
+        if (matchable[points]) return matchable[points]>0;
+        if (!__builtin_parity(static_cast<unsigned>(points))) {
+            int a=first(points), rest=points^(1<<a);
+            for (int choices=residual[a]&rest; choices; choices&=choices-1) {
+                if (can_match(rest^(choices&-choices))) {
+                    matchable[points]=1;
+                    return true;
+                }
+            }
+        }
+        matchable[points]=-1;
+        return false;
+    }
+
+    bool open(int shore) {
+        if (cut_status[shore]) return cut_status[shore]>0;
+        // The unmatched point belongs to the shore exactly when its size is odd.
+        int colors=__builtin_parity(static_cast<unsigned>(shore)) ? shore : full^shore;
+        for (; colors; colors&=colors-1) {
+            int c=first(colors), inside=residual[c]&shore;
+            if (!can_match(inside) || !can_match(residual[c]^inside)) continue;
+            bool crosses=false;
+            for (int points=shore; points; points&=points-1) {
+                if (fixed_partner[c][first(points)] & ~shore) {crosses=true;break;}
+            }
+            if (!crosses) {cut_status[shore]=-1;return false;}
+        }
+        cut_status[shore]=1;
+        return true;
+    }
+
+    bool partition(int left,int depth) {
+        if (!left) return true;
+        int a=left&-left, rest=left^a;
+        for (int bs=rest; bs; bs&=bs-1) {
+            for (int cs=bs&(bs-1); cs; cs&=cs-1) {
+                int triple=a|(bs&-bs)|(cs&-cs);
+                if (!open(triple)) continue;
+                int k=0;
+                while (k<depth && open(triple|blocks[k])) ++k;
+                if (k!=depth) continue;
+                blocks[depth]=triple;
+                if (partition(left^triple,depth+1)) return true;
+            }
+        }
+        return false;
+    }
+
+    bool find(const std::array<Edges,15>& fixed) {
+        cut_status.fill(0);
+        for (int c=0;c<15;++c) {
+            fixed_partner[c].fill(0);
+            for (int pair:fixed[c]) {
+                int a=first(pair), b=first(pair^(1<<a));
+                fixed_partner[c][a]=1<<b;
+                fixed_partner[c][b]=1<<a;
+            }
+        }
+        return partition(full,0);
+    }
+};
+
 struct Exterior {
+    UniformPartition uniform;
     const Layouts& layouts;
     Graph remaining;
     std::array<Edges,15> fixed;
     std::array<std::vector<Edges>,15> options;
     std::array<std::unordered_map<Mask,Bank>,15> cache;
+    bool proper;
     long long completions = 0, split = 0;
     std::array<const Edges*,15> selected{};
 
-    Exterior(const Graph& residual, const Layouts& bank) : layouts(bank) {
+    Exterior(const Graph& residual, const Layouts& bank, bool proper_only) : uniform(residual), layouts(bank), proper(proper_only) {
         for (int c = 0; c < 15; ++c) {
             remaining[c] = full ^ (1<<c) ^ residual[c];
             Edges edges;
@@ -72,6 +147,54 @@ struct Exterior {
         }
     }
 
+    // Each residual edge has exactly one color. Propagate mandatory edges
+    // and unique possible owners before trying any exterior Steiner lines.
+    void prune_options(const Graph& residual) {
+        for (;;) {
+            std::array<Graph,15> can{}, must{};
+            Graph multiple{}, available{};
+            for (int c=0;c<15;++c) {
+                if (options[c].empty()) return;
+                must[c]=residual;
+                for (const auto& local: options[c]) {
+                    Graph row{};
+                    for (int edge:local) {
+                        int a=first(edge), b=first(edge^(1<<a));
+                        row[a]|=1<<b; row[b]|=1<<a;
+                    }
+                    for (int a=0;a<15;++a) {can[c][a]|=row[a]; must[c][a]&=row[a];}
+                }
+                for (int a=0;a<15;++a) {
+                    multiple[a]|=available[a]&can[c][a]; available[a]|=can[c][a];
+                }
+            }
+            if (available!=residual) {options[0].clear();return;}
+            bool changed=false;
+            for (int c=0;c<15;++c) {
+                Graph required{}, forbidden{};
+                for (int a=0;a<15;++a) {
+                    required[a]=can[c][a]&~multiple[a];
+                    for (int d=0;d<15;++d) if(d!=c) forbidden[a]|=must[d][a];
+                }
+                int needed=0;
+                for (int r:required) needed+=__builtin_popcount(unsigned(r));
+                auto impossible=[&](const Edges& matching) {
+                    int found=0;
+                    for (int edge:matching) {
+                        int a=first(edge), bit=edge^(1<<a);
+                        if (forbidden[a]&bit) return true;
+                        found+=bool(required[a]&bit);
+                    }
+                    return 2*found!=needed;
+                };
+                auto& domain=options[c];
+                auto end=std::remove_if(domain.begin(),domain.end(),impossible);
+                changed|=end!=domain.end();
+                domain.erase(end,domain.end());
+            }
+            if (!changed) return;
+        }
+    }
     const Bank& failures(int c) {
         Edges edges = fixed[c];
         std::sort(edges.begin(), edges.end());
@@ -107,9 +230,8 @@ struct Exterior {
         return bad;
     }
 
-    void verify_witness(int layout) const {
+    void verify_blocks(const Graph& block) const {
         // Independent of cut masks: join the blocks along actual matching edges.
-        const Graph& block = layouts.block[layout];
         for (int c=0; c<15; ++c) {
             auto check = [&](const Edges& local) {
                 int parts[5] = {1,2,4,8,16};
@@ -141,20 +263,31 @@ struct Exterior {
             const Bank& bad = failures(order[c]);
             for (unsigned i=0; i<bad.size(); ++i) suffix[c][i] = suffix[c+1][i] & ~bad[i];
         }
+        Graph occupied{};
         auto visit = [&](auto&& self, int c, Bank common) -> void {
             for (unsigned i=0; i<common.size(); ++i)
                 if (Mask success = common[i] & suffix[c][i]) {
-                    verify_witness(64*i+__builtin_ctzll(success));
+                    verify_blocks(layouts.block[64*i+__builtin_ctzll(success)]);
                     return;
                 }
             if (c==15) throw std::runtime_error("uncovered matching tuple");
             int color = order[c];
             for (const Edges& local : options[color]) {
+                if (proper) {
+                    bool clash=false;
+                    for (int edge:local) {
+                        int a=first(edge);
+                        if (occupied[a]&(edge^(1<<a))) {clash=true;break;}
+                    }
+                    if (clash) continue;
+                    for (int edge:local) occupied[first(edge)]^=edge^(edge&-edge);
+                }
                 Bank bad = matching_failures(color,local), next = common;
                 for (unsigned i=0; i<next.size(); ++i) next[i] &= ~bad[i];
                 selected[color] = &local;
                 self(self,c+1,next);
                 selected[color] = nullptr;
+                if (proper) for (int edge:local) occupied[first(edge)]^=edge^(edge&-edge);
             }
         };
         Bank all;
@@ -163,6 +296,14 @@ struct Exterior {
     }
 
     void check_layouts() {
+        if (proper && uniform.find(fixed)) {
+            Graph blocks{};
+            for (int i=0;i<5;++i)
+                for (int points=uniform.blocks[i];points;points&=points-1) blocks[first(points)]=i;
+            verify_blocks(blocks);
+            ++completions;
+            return;
+        }
         Bank common;
         common.fill(~Mask(0));
         for (int c = 0; c < 15; ++c) {
@@ -172,7 +313,7 @@ struct Exterior {
         ++completions;
         for (unsigned i=0; i<common.size(); ++i) {
             if (common[i]) {
-                verify_witness(64*i+__builtin_ctzll(common[i]));
+                verify_blocks(layouts.block[64*i+__builtin_ctzll(common[i])]);
                 return;
             }
         }
@@ -209,8 +350,9 @@ struct Exterior {
 };
 
 int main(int argc, char** argv) {
-    bool symmetry = argc==3 && std::string(argv[2])=="--isolate-symmetry";
-    if (argc!=2 && !symmetry) throw std::runtime_error("expected graph file and optional --isolate-symmetry");
+    bool proper = argc==3 && std::string(argv[2])=="--proper-symmetry";
+    bool symmetry = proper || (argc==3 && std::string(argv[2])=="--isolate-symmetry");
+    if (argc!=2 && !symmetry) throw std::runtime_error("expected graph file and optional --isolate-symmetry or --proper-symmetry");
     std::ifstream in(argv[1]);
     Layouts layouts;
     std::string row;
@@ -232,8 +374,9 @@ int main(int argc, char** argv) {
                 if (((graph[u]>>v) ^ (graph[v]>>u)) & 1) throw std::runtime_error("asymmetric graph");
             degrees += __builtin_popcount(static_cast<unsigned>(graph[u]));
         }
-        if (degrees!=48 && degrees!=54 && degrees!=60 && degrees!=66 && degrees!=72 && degrees!=78 && degrees!=84) throw std::runtime_error("unsupported residual edge count");
-        Exterior test(graph,layouts);
+        if (degrees!=48 && degrees!=54 && degrees!=60 && degrees!=66 && degrees!=72 && degrees!=78 && degrees!=84 && degrees!=90) throw std::runtime_error("unsupported residual edge count");
+        Exterior test(graph,layouts,proper);
+        if (proper) test.prune_options(graph);
         ++graphs;
         if (std::any_of(test.options.begin(),test.options.end(),[](const auto& v){return v.empty();})) {
             ++impossible_local;
@@ -245,7 +388,9 @@ int main(int argc, char** argv) {
         split += test.split;
     }
     if (!graphs) throw std::runtime_error("empty or missing graph file");
-    if (symmetry) std::cout<<"Isolated-point symmetry reduction: ";
-    std::cout<<graphs<<" graphs, "<<impossible_local<<" lack a local matching, "<<extendible
+    if (proper) std::cout<<"Proper assignments and isolated-point symmetry: ";
+    else if (symmetry) std::cout<<"Isolated-point symmetry reduction: ";
+    std::cout<<graphs<<" graphs, "<<impossible_local
+             <<(proper ? " ruled out locally, " : " lack a local matching, ")<<extendible
              <<" admit both local matchings and exterior lines, "<<total<<" exterior completions verified, "<<split<<" with tuple branching\n";
 }
