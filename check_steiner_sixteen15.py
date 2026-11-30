@@ -1,9 +1,9 @@
-"""Enumerate residual graphs for nine- and twelve-edge leaves at h=16."""
+"""Enumerate residual graphs at sixteen or seventeen singly closed triples."""
 import argparse
 from itertools import combinations
 from pathlib import Path
 
-from check_steiner_fourteen15 import leave_charts
+from check_steiner_fourteen15 import add_cycle, leave_charts
 from check_steiner_hexagon15 import triangle, decompositions
 from check_steiner_sixcycle15 import canonical_graph
 
@@ -18,7 +18,7 @@ def canonical(edges):
     return canonical_graph(adj)
 
 
-def enumerate_residuals(leave, outputs):
+def enumerate_residuals(leave, outputs, singles=16):
     n = 1 + max(b for a,b in leave)
     heavy = []
     for vertices in combinations(range(n), 3):
@@ -77,36 +77,51 @@ def enumerate_residuals(leave, outputs):
             select(i+1, slots-1, outside | (t-leave))
             for e in hits:
                 demand[e] += 1
-    select(0, 16, set())
+    select(0, singles, set())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     parser.add_argument('--six-cycles', type=Path, help='labeled residual graphs from sixcycle16')
+    parser.add_argument('--singles', type=int, choices=(16, 17), default=16)
     args = parser.parse_args()
-    checked = {9:set(), 12:set()}
-    outputs = {9:set(), 12:set()}
+    singles = args.singles
     nine, twelve = leave_charts()
-    for g in nine | twelve:
-        m = len(g)
-        if m == 12:
-            vertices = {x for e in g for x in e}
-            if sum(triangle(*t) <= g for t in combinations(vertices,3)) < 4:
+    leaves = {9: nine, 12: twelve}
+    if singles == 17:
+        # A possible nondecomposable fifteen-edge leave contains two
+        # edge-disjoint triangles. Its twelve-edge remainder is one of these.
+        bases = {}
+        for graph in twelve:
+            if next(decompositions(graph), None) is None:
+                bases[canonical(graph)] = graph
+        leaves[15] = {g for base in bases.values() for g in add_cycle(base, 3)}
+    outputs = {}
+    checked = {}
+    for size, charts in leaves.items():
+        outputs[size] = set()
+        checked[size] = set()
+        for g in charts:
+            required = 3*size - 2*singles
+            if required > 0:
+                points = {v for edge in g for v in edge}
+                if sum(triangle(*t) <= g for t in combinations(points,3)) < required:
+                    continue
+            if next(decompositions(g), None) is not None:
                 continue
-        if next(decompositions(g), None) is not None:
-            continue
-        key = canonical(g)
-        if key in checked[m]:
-            continue
-        checked[m].add(key)
-        enumerate_residuals(g, outputs[m])
-    if (len(checked[9]), len(checked[12]), len(outputs[9]), len(outputs[12])) != (8, 10, 13, 0):
-        raise ArithmeticError("unexpected nine- or twelve-edge enumeration")
+            key = canonical(g)
+            if key in checked[size]:
+                continue
+            checked[size].add(key)
+            enumerate_residuals(g, outputs[size], singles)
+    expected = {9: (8,13), 12: (10,0)} if singles == 16 else {9: (8,132), 12: (46,1), 15: (1,0)}
+    if {size: (len(checked[size]),len(outputs[size])) for size in leaves} != expected:
+        raise ArithmeticError("unexpected leave or residual class count")
     if args.six_cycles:
         with args.six_cycles.open() as rows:
             outputs[6] = {canonical_graph(tuple(map(int,row.split()))) for row in rows}
-        if len(outputs[6]) != 1566:
+        if len(outputs[6]) != (1566 if singles == 16 else 17572):
             raise ArithmeticError("unexpected six-cycle residual count")
         checked[6] = {None}
     with args.output.open('w') as out:

@@ -17,7 +17,9 @@ struct Generator {
     std::array<int,18> requests{};
     int request_count = 0;
 
-    Generator() {
+    int singles;
+
+    explicit Generator(int count) : singles(count) {
         for (int i=0; i<6; ++i) cycle[i] = (1<<((i+1)%6)) | (1<<((i+5)%6));
     }
     static void edge(Row& g, int a, int b) { g[a] ^= 1<<b; g[b] ^= 1<<a; }
@@ -85,7 +87,7 @@ struct Generator {
     }
 
     void one(int i, int previous, int n, int zeros) {
-        if (i==request_count) { fill(zeros,10,n); return; }
+        if (i==request_count) { fill(zeros,singles-6,n); return; }
         int a=requests[i], b=(a+1)%6;
         int start=i && requests[i-1]==a ? previous+1 : 0;
         for (int v=start; v<std::min(n+1,15); ++v) {
@@ -109,14 +111,16 @@ struct Generator {
             int demand=3-((mask>>i)&1)-((mask>>((i+1)%6))&1);
             for (int j=0;j<demand;++j) requests[request_count++]=i;
         }
-        one(0,-1,6,pop(mask)-2);
+        one(0,-1,6,pop(mask)+singles-18);
     }
 };
 
 int main(int argc,char** argv) {
-    if (argc!=2) throw std::runtime_error("expected output path");
-    Generator g;
-    for (int w=2; w<=6; ++w) {
+    if (argc!=2 && argc!=3) throw std::runtime_error("expected output path and optional single-triple count");
+    int singles = argc==3 ? std::stoi(argv[2]) : 16;
+    if (singles!=16 && singles!=17) throw std::runtime_error("expected 16 or 17 single triples");
+    Generator g(singles);
+    for (int w=18-singles; w<=6; ++w) {
         for (int mask=0;mask<64;++mask) if (pop(mask)==w) g.wedge_set(mask);
         std::cout<<w<<" wedges: "<<g.graphs.size()<<" cumulative labeled graphs"<<std::endl;
     }

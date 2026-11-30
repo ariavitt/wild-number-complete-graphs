@@ -32,4 +32,7 @@ c++ -O3 -std=c++17 sixcycle16.cpp -o "$work/sixcycle16"
 "$work/sixcycle16" "$work/labeled16.txt"
 python3 check_steiner_sixteen15.py --six-cycles "$work/labeled16.txt" "$work/residual16.txt"
 "$work/steiner_exteriors15" "$work/residual16.txt"
+"$work/sixcycle16" "$work/labeled17.txt" 17
+python3 check_steiner_sixteen15.py --singles 17 --six-cycles "$work/labeled17.txt" "$work/residual17.txt"
+"$work/steiner_exteriors15" "$work/residual17.txt" --isolate-symmetry
 python3 verify.py

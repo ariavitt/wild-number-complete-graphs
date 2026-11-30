@@ -107,7 +107,7 @@ struct Exterior {
         return bad;
     }
 
-    void verify_witness(int layout, int prefix) const {
+    void verify_witness(int layout) const {
         // Independent of cut masks: join the blocks along actual matching edges.
         const Graph& block = layouts.block[layout];
         for (int c=0; c<15; ++c) {
@@ -122,30 +122,39 @@ struct Exterior {
                 for (int edge : local) join(edge);
                 if (parts[0]!=31) throw std::runtime_error("disconnected certificate");
             };
-            if (c<prefix) check(*selected[c]);
+            if (selected[c]) check(*selected[c]);
             else for (const Edges& local : options[c]) check(local);
         }
     }
 
     void verify_tuples() {
+        // Split first on colors that rule out most layouts across their options.
+        // For a fixed matching of such a color many more layouts may survive.
+        Graph order{}, scores{};
+        std::iota(order.begin(), order.end(), 0);
+        for (int c : order)
+            for (Mask word : failures(c)) scores[c] += __builtin_popcountll(word);
+        std::stable_sort(order.begin(), order.end(), [&](int a,int b) {return scores[a]>scores[b];});
         std::array<Bank,16> suffix{};
         suffix[15].fill(~Mask(0));
         for (int c=14; c>=0; --c) {
-            const Bank& bad = failures(c);
+            const Bank& bad = failures(order[c]);
             for (unsigned i=0; i<bad.size(); ++i) suffix[c][i] = suffix[c+1][i] & ~bad[i];
         }
         auto visit = [&](auto&& self, int c, Bank common) -> void {
             for (unsigned i=0; i<common.size(); ++i)
                 if (Mask success = common[i] & suffix[c][i]) {
-                    verify_witness(64*i+__builtin_ctzll(success),c);
+                    verify_witness(64*i+__builtin_ctzll(success));
                     return;
                 }
             if (c==15) throw std::runtime_error("uncovered matching tuple");
-            for (const Edges& local : options[c]) {
-                Bank bad = matching_failures(c,local), next = common;
+            int color = order[c];
+            for (const Edges& local : options[color]) {
+                Bank bad = matching_failures(color,local), next = common;
                 for (unsigned i=0; i<next.size(); ++i) next[i] &= ~bad[i];
-                selected[c] = &local;
+                selected[color] = &local;
                 self(self,c+1,next);
+                selected[color] = nullptr;
             }
         };
         Bank all;
@@ -163,7 +172,7 @@ struct Exterior {
         ++completions;
         for (unsigned i=0; i<common.size(); ++i) {
             if (common[i]) {
-                verify_witness(64*i+__builtin_ctzll(common[i]),0);
+                verify_witness(64*i+__builtin_ctzll(common[i]));
                 return;
             }
         }
@@ -171,7 +180,7 @@ struct Exterior {
         verify_tuples();
     }
 
-    void cover(int left) {
+    void cover(int left, int unused = 0) {
         if (!left) { check_layouts(); return; }
         int best = 16, a = -1, b = -1, choices = 0;
         for (int u = 0; u < 15; ++u) {
@@ -183,12 +192,16 @@ struct Exterior {
             }
         }
         if (a < 0) throw std::runtime_error("missing uncovered pair");
+        // Unused isolated points of the residual graph have identical roles.
+        // Fix the selected pair pointwise and keep one of its unused third points.
+        int symmetric = choices & unused;
+        if (symmetric) choices ^= symmetric & (symmetric-1);
         for (; choices; choices &= choices-1) {
             int c = first(choices);
             int ab = (1<<a)|(1<<b), bc = (1<<b)|(1<<c), ac = (1<<a)|(1<<c);
             remaining[a] ^= bc; remaining[b] ^= ac; remaining[c] ^= ab;
             fixed[a].push_back(bc); fixed[b].push_back(ac); fixed[c].push_back(ab);
-            cover(left-3);
+            cover(left-3,unused & ~(ab|bc));
             fixed[a].pop_back(); fixed[b].pop_back(); fixed[c].pop_back();
             remaining[a] ^= bc; remaining[b] ^= ac; remaining[c] ^= ab;
         }
@@ -196,7 +209,8 @@ struct Exterior {
 };
 
 int main(int argc, char** argv) {
-    if (argc!=2) throw std::runtime_error("expected a residual graph file");
+    bool symmetry = argc==3 && std::string(argv[2])=="--isolate-symmetry";
+    if (argc!=2 && !symmetry) throw std::runtime_error("expected graph file and optional --isolate-symmetry");
     std::ifstream in(argv[1]);
     Layouts layouts;
     std::string row;
@@ -218,19 +232,20 @@ int main(int argc, char** argv) {
                 if (((graph[u]>>v) ^ (graph[v]>>u)) & 1) throw std::runtime_error("asymmetric graph");
             degrees += __builtin_popcount(static_cast<unsigned>(graph[u]));
         }
-        if (degrees!=48 && degrees!=60 && degrees!=66 && degrees!=72) throw std::runtime_error("expected 24, 30, 33 or 36 residual edges");
+        if (degrees!=48 && degrees!=54 && degrees!=60 && degrees!=66 && degrees!=72 && degrees!=78) throw std::runtime_error("unsupported residual edge count");
         Exterior test(graph,layouts);
         ++graphs;
         if (std::any_of(test.options.begin(),test.options.end(),[](const auto& v){return v.empty();})) {
             ++impossible_local;
             continue;
         }
-        test.cover(105-degrees/2);
+        test.cover(105-degrees/2, symmetry ? full ^ ((1<<n)-1) : 0);
         extendible += test.completions>0;
         total += test.completions;
         split += test.split;
     }
     if (!graphs) throw std::runtime_error("empty or missing graph file");
+    if (symmetry) std::cout<<"Isolated-point symmetry reduction: ";
     std::cout<<graphs<<" graphs, "<<impossible_local<<" lack a local matching, "<<extendible
              <<" admit both local matchings and exterior lines, "<<total<<" exterior completions verified, "<<split<<" with tuple branching\n";
 }
