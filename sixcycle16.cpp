@@ -1,26 +1,92 @@
-// Complete the single and double triple families simultaneously on a fixed six-cycle.
+// Complete the single and double triple families on a six-cycle or a seeded nine-edge leave.
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <fstream>
+#include <utility>
 #include <iostream>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 
 using Row = std::array<int,15>;
 int pop(int bits) { return __builtin_popcount(static_cast<unsigned>(bits)); }
 int vertex(int bits) { return __builtin_ctz(static_cast<unsigned>(bits)); }
 
+// Refine an ordered partition of the active points, splitting a remaining
+// nonsingleton cell when adjacency counts alone do not distinguish it.
+Row canonical_row(const Row& graph, Row cells, int count) {
+    while (true) {
+        Row refined{};
+        int next_count=0;
+        for (int i=0; i<count; ++i) {
+            std::array<std::pair<std::uint64_t,int>,15> keyed;
+            int size=0;
+            for (int points=cells[i]; points; points &= points-1) {
+                int v=vertex(points);
+                std::uint64_t key=0;
+                for (int j=0; j<count; ++j) key=(key<<4) | pop(graph[v]&cells[j]);
+                keyed[size++]={key,v};
+            }
+            std::sort(keyed.begin(),keyed.begin()+size);
+            for (int j=0; j<size; ++j) {
+                if (!j || keyed[j].first!=keyed[j-1].first) ++next_count;
+                refined[next_count-1] |= 1<<keyed[j].second;
+            }
+        }
+        if (next_count==count) break;
+        count=next_count;
+        cells=refined;
+    }
+
+    int split=-1;
+    for (int i=0; i<count; ++i)
+        if (pop(cells[i])>1 && (split<0 || pop(cells[i])<pop(cells[split]))) split=i;
+    if (split<0) {
+        Row result{};
+        for (int i=0; i<count; ++i)
+            for (int j=0; j<count; ++j)
+                if (graph[vertex(cells[i])] & cells[j]) result[i] |= 1<<j;
+        return result;
+    }
+
+    Row child=cells, best{};
+    for (int i=count; i>split+1; --i) child[i]=cells[i-1];
+    int tried=0;
+    for (int points=cells[split]; points; points &= points-1) {
+        int v=vertex(points);
+        bool twin=false;
+        for (int prior=tried; prior; prior &= prior-1) {
+            int u=vertex(prior);
+            if (!((graph[u]^graph[v]) & ~((1<<u)|(1<<v)))) twin=true;
+        }
+        if (twin) continue;
+        child[split]=1<<v;
+        child[split+1]=cells[split]^(1<<v);
+        Row result=canonical_row(graph,child,count+1);
+        if (!tried || result<best) best=result;
+        tried |= 1<<v;
+    }
+    return best;
+}
+
+Row canonical_row(const Row& graph) {
+    Row cells{};
+    for (int i=0; i<15; ++i) if (graph[i]) cells[0] |= 1<<i;
+    return canonical_row(graph,cells,1);
+}
+
 struct Generator {
-    Row cycle{}, pairs[2]{};
+    Row leave{}, pairs[2]{};
     std::array<bool,1<<15> lines[2]{};
     std::set<Row> graphs;
-    std::array<int,18> requests{};
+    std::array<int,19> requests{};
     int request_count = 0;
 
-    int singles;
+    int singles, leave_size = 6;
 
     explicit Generator(int count) : singles(count) {
-        for (int i=0; i<6; ++i) cycle[i] = (1<<((i+1)%6)) | (1<<((i+5)%6));
+        for (int i=0; i<6; ++i) leave[i] = (1<<((i+1)%6)) | (1<<((i+5)%6));
     }
     static void edge(Row& g, int a, int b) { g[a] ^= 1<<b; g[b] ^= 1<<a; }
     static void tri(Row& g, int a, int b, int c) {
@@ -37,7 +103,7 @@ struct Generator {
         }
         if (!zeros && !doubles) {
             Row g = pairs[0];
-            for (int u=0; u<6; ++u) g[u] |= cycle[u];
+            for (int u=0; u<n; ++u) g[u] |= leave[u];
             graphs.insert(g);
             return;
         }
@@ -50,7 +116,7 @@ struct Generator {
                 int outstanding = pairs[1-side][u] & ~pairs[side][u] & ~((2<<u)-1);
                 for (; outstanding; outstanding &= outstanding-1) {
                     int v=vertex(outstanding);
-                    int excluded = pairs[side][u] | pairs[side][v] | cycle[u] | cycle[v] | (1<<u) | (1<<v);
+                    int excluded = pairs[side][u] | pairs[side][v] | leave[u] | leave[v] | (1<<u) | (1<<v);
                     int choices = ((1<<std::min(15,n+1))-1) & ~excluded;
                     int spare = 3*slots[side] - demand[side];
                     if (!spare) choices &= pairs[1-side][u] & pairs[1-side][v];
@@ -80,18 +146,18 @@ struct Generator {
         for (int x=0; x<std::min(n+1,15); ++x)
             for (int y=x+1; y<std::min(std::max(n,x+1)+1,15); ++y)
                 for (int z=y+1; z<std::min(std::max(n,y+1)+1,15); ++z) {
-                    if (((pairs[0][x]|cycle[x]) & ((1<<y)|(1<<z))) ||
-                        ((pairs[0][y]|cycle[y]) & (1<<z))) continue;
+                    if (((pairs[0][x]|leave[x]) & ((1<<y)|(1<<z))) ||
+                        ((pairs[0][y]|leave[y]) & (1<<z))) continue;
                     extend(0,x,y,z);
                 }
     }
 
     void one(int i, int previous, int n, int zeros) {
-        if (i==request_count) { fill(zeros,singles-6,n); return; }
-        int a=requests[i], b=(a+1)%6;
-        int start=i && requests[i-1]==a ? previous+1 : 0;
+        if (i==request_count) { fill(zeros,singles-leave_size,n); return; }
+        int pair=requests[i], a=vertex(pair), b=vertex(pair&(pair-1));
+        int start=i && requests[i-1]==pair ? previous+1 : 0;
         for (int v=start; v<std::min(n+1,15); ++v) {
-            if (v==a || v==b || ((cycle[a]|cycle[b]|pairs[0][a]|pairs[0][b]) & (1<<v))) continue;
+            if (v==a || v==b || ((leave[a]|leave[b]|pairs[0][a]|pairs[0][b]) & (1<<v))) continue;
             edge(pairs[0],a,v); edge(pairs[0],b,v);
             one(i+1,v,std::max(n,v+1),zeros);
             edge(pairs[0],a,v); edge(pairs[0],b,v);
@@ -109,20 +175,61 @@ struct Generator {
         for (int i=0; i<6; ++i) {
             if (mask & (1<<i)) edge(pairs[0],(i+5)%6,(i+1)%6);
             int demand=3-((mask>>i)&1)-((mask>>((i+1)%6))&1);
-            for (int j=0;j<demand;++j) requests[request_count++]=i;
+            for (int j=0;j<demand;++j) requests[request_count++]=(1<<i) | (1<<((i+1)%6));
         }
         one(0,-1,6,pop(mask)+singles-18);
+    }
+
+    void nine_edge_seeds(const char* path) {
+        std::ifstream input(path);
+        std::string line;
+        leave_size=9;
+        while (std::getline(input,line)) {
+            std::istringstream fields(line);
+            int n, zeros, pair;
+            if (!(fields>>n>>zeros) || n<3 || n>15 || zeros<0 || zeros>singles)
+                throw std::runtime_error("invalid seed header");
+            for (Row* graph : {&leave,&pairs[0]}) {
+                graph->fill(0);
+                for (int i=0; i<n; ++i)
+                    if (!(fields>>(*graph)[i]) || (*graph)[i]<0 || (*graph)[i]>=(1<<n))
+                        throw std::runtime_error("invalid seed adjacency");
+            }
+            request_count=0;
+            while (fields>>pair) {
+                if (pair<=0 || pair>=(1<<n) || pop(pair)!=2 || request_count>=singles-zeros)
+                    throw std::runtime_error("invalid requested pair");
+                requests[request_count++]=pair;
+            }
+            if (!fields.eof()) throw std::runtime_error("invalid seed row");
+            one(0,-1,n,zeros);
+        }
+        if (!input.eof() || graphs.empty()) throw std::runtime_error("missing or empty seed search");
     }
 };
 
 int main(int argc,char** argv) {
-    if (argc!=2 && argc!=3) throw std::runtime_error("expected output path and optional single-triple count");
-    int singles = argc==3 ? std::stoi(argv[2]) : 16;
-    if (singles!=16 && singles!=17) throw std::runtime_error("expected 16 or 17 single triples");
+    if (argc<2 || argc>4) throw std::runtime_error("expected output [single count [nine-edge seed file]]");
+    int singles = argc>=3 ? std::stoi(argv[2]) : 16;
+    if (singles<16 || singles>19 || (singles==19 && argc!=4))
+        throw std::runtime_error("expected 16 to 18 singles, or 19 with a nine-edge seed file");
     Generator g(singles);
-    for (int w=18-singles; w<=6; ++w) {
-        for (int mask=0;mask<64;++mask) if (pop(mask)==w) g.wedge_set(mask);
-        std::cout<<w<<" wedges: "<<g.graphs.size()<<" cumulative labeled graphs"<<std::endl;
+    if (argc==4) {
+        g.nine_edge_seeds(argv[3]);
+    } else {
+        for (int w=18-singles; w<=6; ++w) {
+            for (int mask=0;mask<64;++mask) if (pop(mask)==w) g.wedge_set(mask);
+            std::cout<<w<<" wedges: "<<g.graphs.size()<<" cumulative labeled graphs"<<std::endl;
+        }
+    }
+    if (singles >= 18 || argc==4) {
+        std::set<Row> representatives;
+        for (const Row& graph : g.graphs) representatives.insert(canonical_row(graph));
+        g.graphs.swap(representatives);
+        std::cout << g.graphs.size() << " residual graph classes" << std::endl;
+        if (argc==4 && ((singles==18 && g.graphs.size()!=1467) ||
+                        (singles==19 && g.graphs.size()!=21927)))
+            throw std::runtime_error("unexpected nine-edge residual count");
     }
     std::ofstream out(argv[1]);
     for (const auto& graph:g.graphs) {

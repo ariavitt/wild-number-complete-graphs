@@ -232,7 +232,7 @@ int main(int argc, char** argv) {
                 if (((graph[u]>>v) ^ (graph[v]>>u)) & 1) throw std::runtime_error("asymmetric graph");
             degrees += __builtin_popcount(static_cast<unsigned>(graph[u]));
         }
-        if (degrees!=48 && degrees!=54 && degrees!=60 && degrees!=66 && degrees!=72 && degrees!=78) throw std::runtime_error("unsupported residual edge count");
+        if (degrees!=48 && degrees!=54 && degrees!=60 && degrees!=66 && degrees!=72 && degrees!=78 && degrees!=84) throw std::runtime_error("unsupported residual edge count");
         Exterior test(graph,layouts);
         ++graphs;
         if (std::any_of(test.options.begin(),test.options.end(),[](const auto& v){return v.empty();})) {

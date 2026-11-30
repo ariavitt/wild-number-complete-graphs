@@ -1,6 +1,6 @@
 # Ten edges within distance twenty-seven of a Steiner coloring
 
-**Theorem.** In a minimum proper coloring of K₁₅, label each color by the vertex it misses. If at most seventeen triples are closed by exactly one color, ten wild edges suffice. A counterexample on K₁₆ requires at least 72 four-sets closed by exactly one color.
+**Theorem.** In a minimum proper coloring of K₁₅, label each color by the vertex it misses. If at most eighteen triples are closed by exactly one color, ten wild edges suffice. A counterexample on K₁₆ requires at least 76 four-sets closed by exactly one color.
 
 The computational ingredient also applies independently of the hypothesis on closed triples. Given a Steiner triple system on 15 vertices, color edge xy by the third vertex of the line through x and y. Every minimum proper coloring that differs from this coloring on at most twenty-seven edges, with colors labeled by their missing vertices, has a ten-edge witness.
 
@@ -155,9 +155,54 @@ With nine vertices all degrees would be four, giving a disjoint union of five-cl
 
 With seven vertices the degrees are 6,6,6,6,4,4,4. The graph is a four-clique joined to three further vertices having no edges among them. Its eighteen edges decompose into triangles: split the six edges of the four-clique into its three perfect matchings and assign a different matching to each of the other three vertices. Join each matched edge to its assigned vertex. The distance-27 result applies. Hence an h = 18 counterexample would need a nondecomposable leave with 6, 9, 12 or 15 edges.
 
+## Eighteen singly closed triples
+
+The preceding degree argument covers an eighteen-edge leave. The radius-27 theorem covers any triangle-decomposable leave. For h = 18, this leaves nondecomposable graphs with 6, 9, 12 or 15 edges.
+
+**The larger leaves.** A twelve-edge leave now need not contain a triangle. If it does, removing one triangle gives a nine-edge chart from the earlier cycle construction. Otherwise a decomposition into simple cycles uses one of the length partitions 12, 8+4, 7+5, 6+6 or 4+4+4. Glue cycles in every possible way along subsets of their vertices, discarding edge overlaps. This gives 95 nondecomposable twelve-edge classes in total. For a fifteen-edge leave the 45 incidences of leave edges with eighteen single triples require at least nine triangles: k triangles allow at most 36 + k incidences. Remove one triangle and attach it in all possible ways to the twelve-edge representatives. A nondecomposable fifteen-edge leave must have a nondecomposable remainder, and nine classes pass the triangle-count test.
+
+For each leave the multiplicity search selects singles using at least two leave edges, fills the other leave demands, adds zero-edge singles and decomposes their outside pairs together with the outside pairs already present into doubles. With eighteen singles, the eight nondecomposable nine-edge leaves give 1,467 residual classes. The twelve-edge leaves give nine, and the fifteen-edge leaves give none. The table below records the resulting case counts. [Leave generator](check_steiner_sixteen15.py)
+
+**Six-cycle.** Of eighteen single triples, w can be two-edge paths, 18 − 2w use one cycle edge, and w use none, for 0 ≤ w ≤ 6. The outside pairs form twelve double triples. The simultaneous search checks both decompositions with these slot counts. It finds no candidate at w = 0 or 1. At the end of the search it has 4,431,212 distinct labeled 42-edge residual graphs. Adjacency refinement, branching on indistinguishable vertices, and sorting the resulting adjacency rows reduce this list to 234,455 representatives. An additional check on the previous boundary reproduced the exact list of 17,572 representatives produced by the Python relabeling routine. [Six-cycle generator and relabeling](sixcycle16.cpp)
+
+| Leave edges | Residual graph classes | Classes with an exterior completion | Exterior completions checked after symmetry pruning |
+| ---: | ---: | ---: | ---: |
+| 6 | 234,455 | 166,767 | 3,174,923 |
+| 9 | 1,467 | 1,348 | 213,413 |
+| 12 | 9 | 7 | 4,280 |
+| 15 | 0 | 0 | 0 |
+
+Across all 235,931 representatives, the exterior checker verified 3,392,616 completions after pruning branches equivalent under permutations of unused isolated vertices. In 268,836 completions it branched on individual local matching choices to certify the witnesses. Each accepted partition was checked by contracting its five triples and testing the matching edges for connectivity. This establishes the h = 18 case. [Exterior checker](steiner_exteriors15.cpp)
+
+### A restriction at nineteen singles
+
+For h = 19 a leave with eighteen edges has exactly one double triple. The residual graph G, which also includes the three pairs of that double, has 21 edges. The degree argument at h = 16 still applies: all positive degrees are even and at least four, and each point of the double has degree at least six. Every degree-four vertex is outside the double and its closed neighborhood is a five-clique. Adjacent degree-four vertices therefore have identical closed neighborhoods and form groups, one per such clique.
+
+The degree sum is 42. There are at least seven active vertices, and the three required degrees of at least six imply at most nine. On nine vertices there must be three degree-six vertices (the double) and six degree-four vertices. Each group of degree-four vertices has at least two members. If its clique contained two high vertices, their pair would occur in a single triple with each group member, exceeding its remaining multiplicity of one. Thus every group has size four or five, which cannot partition six.
+
+On eight vertices there are five high vertices of degree six and three of degree four. Each high vertex has exactly one nonneighbor among the other seven. A group of three low vertices contributes six low-high edges, leaving more than ten edges needed among the five high vertices. If the groups have sizes two and one, there are ten low-high edges, so the high vertices form a clique and must each have two low neighbors. The two high vertices outside the first group's clique have at most one. If all three groups are singletons, each low vertex sees four high vertices, leaving nine high-high edges. The two high vertices of the missing high-high pair must each see all three low vertices to reach degree six. This contradicts the clique neighborhood of any low vertex.
+
+On seven vertices 21 edges give K₇. Choose a Steiner triple system on those seven points and relabel one of its lines as the given double. Removing this line decomposes all eighteen leave edges into triangles. The radius bound therefore excludes this case as well.
+
+For twelve leave edges the same 95 nondecomposable charts exhaust the possibilities. For fifteen leave edges the incidence inequality now requires at least 45 − 2 · 19 = 7 triangles. Remove one and add it back to each nondecomposable twelve-edge chart in every placement. Exactly 41 fifteen-edge charts pass the triangle-count test. Filling the edge demands at h = 19 gives the following counts. [Leave generator](check_steiner_sixteen15.py) · [Exterior checker](steiner_exteriors15.cpp)
+
+For nine leave edges, select every feasible subset of triples meeting the leave in two or three pairs. Record the leave, the outside pairs already used, the multiset of still-requested leave pairs and the number of singles that must avoid the leave. From each such record, fill the one-edge singles and run the simultaneous single/double search used for the six-cycle. Repeating this procedure at h = 18 reproduces all 1,467 nine-edge representatives of the separate decomposition search. At h = 19 it yields 21,927 classes. [Seed enumeration](check_steiner_sixteen15.py) · [Simultaneous search](sixcycle16.cpp)
+
+| Leave edges | Leave classes | Residual classes | Classes with an exterior completion | Exterior completions checked after symmetry pruning |
+| ---: | ---: | ---: | ---: | ---: |
+| 9 | 8 | 21,927 | 18,975 | 965,321 |
+| 12 | 95 | 65 | 33 | 26,416 |
+| 15 | 41 | 3 | 0 | 0 |
+
+Every exterior completion in the table passed the ten-edge witness check. Thus at h = 19 a counterexample would require a six-cycle leave.
+
 ## Consequence for K₁₆
 
-Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample: a successful partition after deletion would still connect every color when the deleted vertex returns as a leaf of that color. At each deleted vertex at least eighteen triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Each such four-set is counted at its four vertices, giving at least **16 · 18 / 4 = 72**.
+Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample: a successful partition after deletion would still connect every color when the deleted vertex returns as a leaf of that color. At each deleted vertex at least nineteen triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Each such four-set is counted at its four vertices, giving at least **16 · 19 / 4 = 76**.
+
+Equality imposes a further restriction. If a counterexample had exactly 76 singly closed four-sets, every deletion would have h = 19. Its leave would be a six-cycle, giving d = 19 − 6 = 13 and t = (105 − 19 − 2 · 13) / 3 = 20. Counting over the sixteen roots gives exactly 52 four-sets closed by two colors and 80 closed by three.
+
+Take as triangular faces those triples of K₁₆ contained in no four-set closed by two or more colors. At a vertex v, the pair ab is in the link of these faces precisely when ab is a leave edge after deleting v. Indeed, a double or triple line through ab after deletion corresponds to a four-set containing v,a,b closed by the same colors before deletion. Thus every vertex link is a six-cycle. Each of the sixteen vertices has six incident edges and six incident faces, giving 48 distinct edges and 32 faces. Every edge lies in exactly two faces, since its other endpoint has degree two in the link. In particular, each connected component is a closed triangulated surface of Euler characteristic zero: within a component with V vertices these same counts give E = 3V and F = 2V.
 
 ## Catalog and earlier distance-fifteen check
 
@@ -195,4 +240,12 @@ python3 check_steiner_sixteen15.py --six-cycles /tmp/wild-sixcycle16-raw.txt /tm
 /tmp/wild-sixcycle16 /tmp/wild-sixcycle17-raw.txt 17
 python3 check_steiner_sixteen15.py --singles 17 --six-cycles /tmp/wild-sixcycle17-raw.txt /tmp/wild-residual17.txt
 /tmp/wild-exteriors15 /tmp/wild-residual17.txt --isolate-symmetry
+/tmp/wild-sixcycle16 /tmp/wild-sixcycle18-classes.txt 18
+python3 check_steiner_sixteen15.py --singles 18 --six-cycles /tmp/wild-sixcycle18-classes.txt /tmp/wild-residual18.txt
+/tmp/wild-exteriors15 /tmp/wild-residual18.txt --isolate-symmetry
+python3 check_steiner_sixteen15.py --nineteen-large-leaves /tmp/wild-large19.txt
+/tmp/wild-exteriors15 /tmp/wild-large19.txt --isolate-symmetry
+python3 check_steiner_sixteen15.py --export-nine-edge-seeds 19 /tmp/wild-seeds19.txt
+/tmp/wild-sixcycle16 /tmp/wild-nine19.txt 19 /tmp/wild-seeds19.txt
+/tmp/wild-exteriors15 /tmp/wild-nine19.txt --isolate-symmetry
 ```
