@@ -57,4 +57,10 @@ test ! -s "$work/empty-mask20.txt"
 "$work/sixcycle16" "$work/one-center20.txt" 20 --wedges 1
 test "$(wc -l < "$work/one-center20.txt" | tr -d ' ')" = 85711
 "$work/steiner_exteriors15" "$work/one-center20.txt" --proper-symmetry
+for mask in 3 5 9; do
+    "$work/sixcycle16" "$work/pair20-$mask.txt" 20 --wedges "$mask"
+done
+LC_ALL=C sort -u "$work/pair20-3.txt" "$work/pair20-5.txt" "$work/pair20-9.txt" > "$work/pairs20.txt"
+test "$(wc -l < "$work/pairs20.txt" | tr -d ' ')" = 2063782
+"$work/steiner_exteriors15" "$work/pairs20.txt" --proper-symmetry
 python3 verify.py

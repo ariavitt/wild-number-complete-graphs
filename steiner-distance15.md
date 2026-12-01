@@ -253,6 +253,12 @@ At h = 20 a six-cycle without a marked center is therefore impossible. Running t
 
 For 557 completions the checker branched on local matching choices. In this branch, retain layouts that connect the matchings already chosen. Select a retained layout with the fewest compatible remaining matching choices that disconnect it. Directly verify connectivity for the selected matchings and for every compatible choice credited as passing. Any tuple for which this layout fails must include at least one of the disconnecting choices. Recurse on each such choice, marking its residual edges as occupied and discarding layouts it disconnects. Each child fixes a previously unfixed color. A color with no compatible matching rules out that branch, and exhausting the layout bank raises an error. All branches passed. Thus a counterexample at h = 20 requires **at least two** marked centers. [Six-cycle generator](sixcycle16.cpp) · [Witness checker](steiner_exteriors15.cpp)
 
+**Two marked centers.** Rotating and reflecting the six-cycle puts the centers at positions (0,1), (0,2) or (0,3), giving masks 3, 5 and 9. Fourteen singles use one cycle edge, four singles use no cycle edges, and fourteen doubles cover the outside pairs. If k of the one-edge singles lie entirely on the cycle and m zero-edge singles meet both sides, the number of crossing pairs is 2(14 − k + m). Thus exactly k − m doubles lie wholly on one side and 0 ≤ m ≤ k ≤ 3.
+
+During the one-edge search, outside points with identical assignments for the cycle edges processed so far may exchange labels. For the current edge choose an initial segment within each such group. Equivalently, order the outside points by their incidence vectors, with a used point first at the earliest differing cycle edge. This preserves every completion up to permutation of the outside points. An independent prefix check kept all six cycle labels fixed, sorted the outside neighbor masks and compared the complete lists before and after this reduction. In the three cases the lists agreed on 7,157, 11,084 and 10,039 distinct pair graphs respectively. In the simultaneous completion search, a vertex with r outstanding incident pairs needs at least ⌈r/2⌉ more triangle visits. Their sum cannot exceed three times the remaining number of triangles on that side. [Generator](sixcycle16.cpp)
+
+The completed residual graphs, up to relabeling within each mask, number 769,822 for adjacent centers, 1,145,843 for centers at distance two and 629,175 for opposite centers. Their union contains **2,063,782 distinct graphs**. The exterior checker ruled out 8,253 locally and found both local options and exterior lines for 624,666 graphs. All **2,519,075** exterior completions after symmetry reduction passed the ten-edge connectivity check; 2,071 required branching on local matching choices. Consequently a counterexample at h = 20 must have at least **three** marked centers. At exactly three centers the cyclic gaps must be (1,1,4), (1,2,3) or (2,2,2), up to rotation and reflection. [Connectivity checker](steiner_exteriors15.cpp)
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -265,7 +271,7 @@ The six-cycle cases at different roots are linked. For each of the 48 surface ed
 
 Let D count the listed four-sets closed by a color. Any four-set containing a face is closed by at most one color by the definition of a face. Each face abc belongs to exactly three singly closed four-sets. For each of its three edges the matching of that edge pairs the remaining vertex with a unique fourth point. These three matches have different colors and give different four-sets, and every color closing a four-set containing abc must pair two of a,b,c. There are therefore 96 incidences between faces and singly closed four-sets. Among the 80 singly closed four-sets, the numbers containing two, one and zero faces are D, 96 − 2D and D − 16. In particular D ≥ 16.
 
-At root v a marked center u corresponds precisely to a singly closed four-set containing both faces through the edge vu. Thus the number of marked centers at v is its degree in the graph formed by these D edges. The sum over the sixteen roots is 2D ≥ 32. The one-center check strengthens this average bound: the graph formed by the D edges has minimum degree at least two. If D = 16, it is a spanning disjoint union of cycles and every deletion has exactly two marked centers.
+At root v a marked center u corresponds precisely to a singly closed four-set containing both faces through the edge vu. Thus the number of marked centers at v is its degree in the graph formed by these D edges. The sum over the sixteen roots is 2D ≥ 32. The two-center check forces degree at least three at every vertex of the graph formed by these D edges. Thus 2D ≥ 48 and D ≥ 24. At least eight singly closed four-sets contain no face, since their number is D − 16. If D = 24, every vertex of this graph has degree three and every deletion has exactly three marked centers.
 
 ## Catalog and earlier distance-fifteen check
 
@@ -324,4 +330,9 @@ python3 check_steiner_sixteen15.py --export-nine-edge-seeds 20 /tmp/wild-seeds20
 test ! -s /tmp/wild-empty-mask20.txt
 /tmp/wild-sixcycle16 /tmp/wild-one-center20.txt 20 --wedges 1
 /tmp/wild-exteriors15 /tmp/wild-one-center20.txt --proper-symmetry
+for mask in 3 5 9; do
+    /tmp/wild-sixcycle16 "/tmp/wild-pair20-$mask.txt" 20 --wedges "$mask"
+done
+LC_ALL=C sort -u /tmp/wild-pair20-3.txt /tmp/wild-pair20-5.txt /tmp/wild-pair20-9.txt > /tmp/wild-pairs20.txt
+/tmp/wild-exteriors15 /tmp/wild-pairs20.txt --proper-symmetry
 ```

@@ -82,6 +82,7 @@ struct Generator {
     std::set<Row> graphs;
     std::array<int,20> requests{};
     int request_count = 0;
+    Row outside_pattern{};
 
     int singles, leave_size = 6;
 
@@ -97,7 +98,15 @@ struct Generator {
         int slots[2] = {zeros, doubles};
         int demand[2]{};
         for (int side=0; side<2; ++side) {
-            for (int u=0; u<n; ++u) demand[side] += pop(pairs[1-side][u] & ~pairs[side][u]);
+            int required_visits=0;
+            for (int u=0; u<n; ++u) {
+                int degree=pop(pairs[1-side][u] & ~pairs[side][u]);
+                demand[side]+=degree;
+                required_visits+=(degree+1)/2;
+            }
+            // A triangle visits three points and covers at most two outstanding
+            // incident pairs per visited point.
+            if (required_visits>3*slots[side]) return;
             demand[side] /= 2;
             if (demand[side] > 3*slots[side]) return;
             if (leave_size==6 && singles==20) {
@@ -161,11 +170,19 @@ struct Generator {
     void one(int i, int previous, int n, int zeros) {
         if (i==request_count) { fill(zeros,singles-leave_size,n); return; }
         int pair=requests[i], a=vertex(pair), b=vertex(pair&(pair-1));
+        int edge_bit=1<<(b==a+1 ? a : b);
         int start=i && requests[i-1]==pair ? previous+1 : 0;
         for (int v=start; v<std::min(n+1,15); ++v) {
             if (v==a || v==b || ((leave[a]|leave[b]|pairs[0][a]|pairs[0][b]) & (1<<v))) continue;
+            // Outside points with identical previous cycle-edge assignments
+            // can be exchanged. Repeated requests for this pair use increasing
+            // third points, so take the first of each indistinguishable group.
+            bool outside=singles==20 && leave_size==6 && v>=6;
+            if (outside && v>6 && outside_pattern[v]==outside_pattern[v-1]) continue;
+            if (outside) outside_pattern[v]|=edge_bit;
             edge(pairs[0],a,v); edge(pairs[0],b,v);
             one(i+1,v,std::max(n,v+1),zeros);
+            if (outside) outside_pattern[v]^=edge_bit;
             edge(pairs[0],a,v); edge(pairs[0],b,v);
         }
     }
