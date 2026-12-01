@@ -259,6 +259,18 @@ During the one-edge search, outside points with identical assignments for the cy
 
 The completed residual graphs, up to relabeling within each mask, number 769,822 for adjacent centers, 1,145,843 for centers at distance two and 629,175 for opposite centers. Their union contains **2,063,782 distinct graphs**. The exterior checker ruled out 8,253 locally and found both local options and exterior lines for 624,666 graphs. All **2,519,075** exterior completions after symmetry reduction passed the ten-edge connectivity check; 2,071 required branching on local matching choices. Consequently a counterexample at h = 20 must have at least **three** marked centers. At exactly three centers the cyclic gaps must be (1,1,4), (1,2,3) or (2,2,2), up to rotation and reflection. [Connectivity checker](steiner_exteriors15.cpp)
 
+**Three marked centers.** Up to rotation and reflection, the triples of centers have cyclic gaps (1,1,4), (1,2,3) or (2,2,2). Each case has three singles covering two cycle edges, twelve covering one and five covering none. The fourteen doubles still give 48 residual edges together with the six-cycle.
+
+| Cyclic gaps | Mask | Residual graph classes |
+| --- | ---: | ---: |
+| (1,1,4) | 7 | 2,775,968 |
+| (1,2,3) | 11 | 8,845,768 |
+| (2,2,2) | 21 | 3,370,990 |
+
+The union contains **12,187,283 distinct graphs**. Local deductions excluded 89,237, and 3,168,450 admitted both local options and exterior lines. The checker verified all **12,752,164 exterior completions** after isolated-point symmetry reduction, with 2,431 requiring branching on local choices. The disjoint input batches concatenated to the exact sorted union used for the count. Hence a counterexample with twenty singles needs at least **four marked centers**. For exactly four centers, the two unmarked vertices have cycle distance 1, 2 or 3. [Generator](sixcycle16.cpp) · [Connectivity checker](steiner_exteriors15.cpp)
+
+The enumeration also admits a symmetry reduction after all one-edge singles have been chosen. At that point each occupied outside pair has at least one cycle endpoint. A rotation or reflection fixes the leave as a set, and the sorted cycle-neighbor masks of the outside vertices specify all their incidences up to permutation. Keep the six labeled cycle rows as well and select the least combined record over the twelve cycle symmetries. Within a mask the remaining slot counts are fixed. All chosen singles meet the leave, so none can equal any future double. Identical records therefore give identical possible residual completions up to relabeling. The counts above were verified without this reduction; the reduced generator reproduced the full representative list for mask 21 and earlier masks 1 and 9.
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -271,7 +283,9 @@ The six-cycle cases at different roots are linked. For each of the 48 surface ed
 
 Let D count the listed four-sets closed by a color. Any four-set containing a face is closed by at most one color by the definition of a face. Each face abc belongs to exactly three singly closed four-sets. For each of its three edges the matching of that edge pairs the remaining vertex with a unique fourth point. These three matches have different colors and give different four-sets, and every color closing a four-set containing abc must pair two of a,b,c. There are therefore 96 incidences between faces and singly closed four-sets. Among the 80 singly closed four-sets, the numbers containing two, one and zero faces are D, 96 − 2D and D − 16. In particular D ≥ 16.
 
-At root v a marked center u corresponds precisely to a singly closed four-set containing both faces through the edge vu. Thus the number of marked centers at v is its degree in the graph formed by these D edges. The sum over the sixteen roots is 2D ≥ 32. The two-center check forces degree at least three at every vertex of the graph formed by these D edges. Thus 2D ≥ 48 and D ≥ 24. At least eight singly closed four-sets contain no face, since their number is D − 16. If D = 24, every vertex of this graph has degree three and every deletion has exactly three marked centers.
+At root v a marked center u corresponds precisely to a singly closed four-set containing both faces through the edge vu. Thus the number of marked centers at v is its degree in the graph formed by these D edges. The sum over the sixteen roots is 2D ≥ 32. The three-center check forces degree at least four at every vertex of the graph formed by these D edges. Thus D ≥ 32, and at least 16 singly closed four-sets contain no face. If D = 32 every deletion has exactly four marked centers. The remaining surface edges then form a spanning disjoint union of cycles, since every vertex has exactly two unmarked incident edges.
+
+There is a further constraint in this last case. Around a vertex, count transitions between marked and unmarked incident edges in their cyclic order. A triangular face contributes zero transitions if its three edges have the same mark and two otherwise. A vertex with two adjacent unmarked edges contributes two transitions, and every other vertex contributes four. If A vertices have adjacent unmarked edges, there are 64 − 2A transitions, hence exactly A of the 32 faces have all three edge marks equal.
 
 ## Catalog and earlier distance-fifteen check
 
@@ -335,4 +349,9 @@ for mask in 3 5 9; do
 done
 LC_ALL=C sort -u /tmp/wild-pair20-3.txt /tmp/wild-pair20-5.txt /tmp/wild-pair20-9.txt > /tmp/wild-pairs20.txt
 /tmp/wild-exteriors15 /tmp/wild-pairs20.txt --proper-symmetry
+for mask in 7 11 21; do
+    /tmp/wild-sixcycle16 "/tmp/wild-three20-$mask.txt" 20 --wedges "$mask"
+done
+LC_ALL=C sort -u /tmp/wild-three20-7.txt /tmp/wild-three20-11.txt /tmp/wild-three20-21.txt > /tmp/wild-three20.txt
+/tmp/wild-exteriors15 /tmp/wild-three20.txt --proper-symmetry
 ```

@@ -167,8 +167,37 @@ struct Generator {
                 }
     }
 
+    // At this point every chosen single meets the leave. No double can
+    // coincide with one of them, so the two families still to be filled
+    // depend only on the occupied outside pairs and the slot counts.
+    std::set<Row> frontiers;
+    bool new_frontier(int n) {
+        Row best{};
+        bool initialized=false;
+        for (int sign : {-1,1}) for (int shift=0;shift<6;++shift) {
+            Row key{};
+            int image[6];
+            for (int v=0;v<6;++v) image[v]=(shift+sign*v+6)%6;
+            for (int u=0;u<n;++u) {
+                int neighbors=0;
+                for (int v=0;v<6;++v)
+                    if (pairs[0][u] & (1<<v)) neighbors|=1<<image[v];
+                key[u<6 ? image[u] : u]=neighbors;
+            }
+            // All current edges have a cycle endpoint. Sorted outside rows
+            // therefore specify their entire incidence graph up to relabeling.
+            std::sort(key.begin()+6,key.end());
+            if (!initialized || key<best) { best=key; initialized=true; }
+        }
+        return frontiers.insert(best).second;
+    }
+
     void one(int i, int previous, int n, int zeros) {
-        if (i==request_count) { fill(zeros,singles-leave_size,n); return; }
+        if (i==request_count) {
+            if (singles!=20 || leave_size!=6 || new_frontier(n))
+                fill(zeros,singles-leave_size,n);
+            return;
+        }
         int pair=requests[i], a=vertex(pair), b=vertex(pair&(pair-1));
         int edge_bit=1<<(b==a+1 ? a : b);
         int start=i && requests[i-1]==pair ? previous+1 : 0;
@@ -198,6 +227,7 @@ struct Generator {
     }
     void wedge_set(int mask) {
         if (mask!=least_wedge_image(mask)) return;
+        frontiers.clear();
         // Each internal one-edge single uses its own cycle diameter. Every
         // remaining one-edge single needs two cross pairs supplied by doubles.
         if (18-2*pop(mask)-3 > singles-6) return;
