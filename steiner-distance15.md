@@ -271,6 +271,18 @@ The union contains **12,187,283 distinct graphs**. Local deductions excluded 89,
 
 The enumeration also admits a symmetry reduction after all one-edge singles have been chosen. At that point each occupied outside pair has at least one cycle endpoint. A rotation or reflection fixes the leave as a set, and the sorted cycle-neighbor masks of the outside vertices specify all their incidences up to permutation. Keep the six labeled cycle rows as well and select the least combined record over the twelve cycle symmetries. Within a mask the remaining slot counts are fixed. All chosen singles meet the leave, so none can equal any future double. Identical records therefore give identical possible residual completions up to relabeling. The counts above were verified without this reduction; the reduced generator reproduced the full representative list for mask 21 and earlier masks 1 and 9.
 
+### Four marked centers and the size of the residual graph
+
+With four marked centers there are ten one-edge singles and six zero-edge singles. A marked center uses the short diagonal between its two neighbors. Only the two short diagonals belonging to the unmarked centers remain available. An internal one-edge single uses one short diagonal and one diameter, so there are at most two such singles. No zero-edge single is wholly on the cycle: it would need the three short diagonals of an alternating triple. For opposite unmarked centers even two internal one-edge singles are impossible. Label the unmarked centers 0 and 3. The available short diagonals are 15 and 24. Using both with distinct diameters forces the pair of triples 124 and 125, or the pair 145 and 245. In the first case cycle edge 12 would lie in four singles, two wedges and two one-edge singles. In the second case the same contradiction occurs on edge 45.
+
+**Three isolated points.** This exclusion applies to every pattern of centers at h = 20 with a six-cycle leave. Write G for the residual graph, the union of the leave and the pairs of the fourteen doubles. Its 48 edges require at least eleven active points. The complementary 57 edges must decompose into nineteen exterior triangles. With eleven active points the cut to the other four contains 44 edges, more than the 38 that nineteen triangles can cover. With twelve active points A and three isolated points U, the cut contains 36 edges, so exactly eighteen exterior triangles meet both sides and exactly one lies wholly on one side.
+
+If U is that triangle, each isolated point pairs all twelve active points into a perfect matching. The three matchings are edge-disjoint. The union of the first two consists of even cycles of length at least four. Try every partition of twelve into such cycle lengths and every third matching disjoint from those cycles. Removing the matching edges from the complete graph on A gives 89 residual classes.
+
+Otherwise each pair in U lies on a mixed triangle with an active point. The three active points so obtained are distinct, since repeating one would reuse an edge to U. Each isolated point now pairs ten active points in a matching, omitting the two points already paired with it on the mixed triangles containing two isolates. The first two matchings have one common omission and distinct other omissions. Their union on the other eleven vertices is an alternating path between those two distinct omissions, together with even cycles of length at least four. The path has an even number of edges since the missing colors at its ends differ. The third matching omits precisely the two ends of this path. Enumerate these cycle and path sizes, add the third matching, then remove the three edges of any still available triangle on A for the unique wholly active exterior triangle. This gives 3,956 residual classes.
+
+The union of the two lists has **3,979 classes**. The checker excluded 60 locally and verified all **18,651** exterior completions after symmetry pruning, with 1,408 requiring branching on local choices. The enumeration covers every permitted exterior decomposition before imposing the extra single- and double-triple requirements. Thus a counterexample at this boundary must use **13, 14 or 15 active vertices** in G. [Residual generator](check_steiner_three_isolates20.py) · [Connectivity checker](steiner_exteriors15.cpp)
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -354,4 +366,6 @@ for mask in 7 11 21; do
 done
 LC_ALL=C sort -u /tmp/wild-three20-7.txt /tmp/wild-three20-11.txt /tmp/wild-three20-21.txt > /tmp/wild-three20.txt
 /tmp/wild-exteriors15 /tmp/wild-three20.txt --proper-symmetry
+python3 check_steiner_three_isolates20.py /tmp/wild-three-isolates20.txt
+/tmp/wild-exteriors15 /tmp/wild-three-isolates20.txt --proper-symmetry
 ```

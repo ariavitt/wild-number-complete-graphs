@@ -69,4 +69,6 @@ done
 LC_ALL=C sort -u "$work/three20-7.txt" "$work/three20-11.txt" "$work/three20-21.txt" > "$work/three20.txt"
 test "$(wc -l < "$work/three20.txt" | tr -d ' ')" = 12187283
 "$work/steiner_exteriors15" "$work/three20.txt" --proper-symmetry
+python3 check_steiner_three_isolates20.py "$work/three-isolates20.txt"
+"$work/steiner_exteriors15" "$work/three-isolates20.txt" --proper-symmetry
 python3 verify.py
