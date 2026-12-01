@@ -241,6 +241,14 @@ Every exterior completion in the table passed the ten-edge check. The table acco
 
 There is an additional consistency condition for constructing local colorings. A single chooses its unique closing vertex, and a double chooses its unique nonclosing vertex. On a shared pair ab each chosen vertex has one of three roles: a, b, or the third point of its own triple. The two choices must have the same role. Indeed, the coloring must use each of the three occurrences for ab exactly once: a color on the edge ab, color a at b, and color b at a. The single supplies precisely the occurrence omitted by the double. Along any connected component of singles and doubles linked by shared outside pairs, a single initial choice therefore determines all the others. The exterior checks above allow the larger collection of residual graphs before imposing this condition.
 
+**A restriction within the six-cycle.** Write w for the number of marked centers and k for the number of singles lying entirely on the six cycle vertices and using exactly one cycle edge. Each of these k triples uses a different cycle diameter. For the edge 01, for example, the only possible third points on the cycle are 3 and 4, and each choice gives a diameter. No outside pair can belong to two singles. Thus k ≤ 3.
+
+Of the 18 − 2w singles using exactly one cycle edge, the other 18 − 2w − k have their third point off the cycle. Each needs two distinct pairs crossing from the cycle to its complement. Every such pair used by a single lies in a double, and each of the h − 6 doubles contains at most two crossing pairs. Consequently
+
+    18 − 2w − k ≤ h − 6,     hence     h + 2w ≥ 21.
+
+At h = 20 a six-cycle without a marked center is therefore impossible. Running the generator without this inequality also gave zero residual classes for the empty mask. A counterexample at this boundary would need at least one single made of three consecutive cycle vertices. With just one such single it would need at least two of the three diameters for the internal one-edge singles.
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -248,6 +256,12 @@ Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample
 At equality every deletion has h = 20 and a six-cycle leave. Thus each root has d = 20 − 6 = 14 doubles and t = (105 − 20 − 2 · 14)/3 = 19 triples closed by three colors. Counting each four-set at its four roots gives exactly **56 doubly closed** and **76 triply closed** four-sets on sixteen vertices.
 
 Take as faces the triples contained in no four-set closed by two or more colors. At each vertex v the link of these faces consists precisely of the leave pairs after deleting v, so it is a six-cycle. Every vertex belongs to six faces and every edge of the resulting complex belongs to two. There are exactly 32 faces and 48 edges on the sixteen vertices. Each connected component is a closed triangulated surface of Euler characteristic zero, since within that component E = 3V and F = 2V.
+
+The six-cycle cases at different roots are linked. For each of the 48 surface edges uv, take the union of its two incident faces. These 48 four-sets are distinct: any three triangular faces on four vertices would give a triangle in the six-cycle link of their common vertex. Each four-set containing two faces occurs exactly once in this list, indexed by the edge that the faces share.
+
+Let D count the listed four-sets closed by a color. Any four-set containing a face is closed by at most one color by the definition of a face. Each face abc belongs to exactly three singly closed four-sets. For each of its three edges the matching of that edge pairs the remaining vertex with a unique fourth point. These three matches have different colors and give different four-sets, and every color closing a four-set containing abc must pair two of a,b,c. There are therefore 96 incidences between faces and singly closed four-sets. Among the 80 singly closed four-sets, the numbers containing two, one and zero faces are D, 96 − 2D and D − 16. In particular D ≥ 16.
+
+At root v a marked center u corresponds precisely to a singly closed four-set containing both faces through the edge vu. Thus the number of marked centers at v is its degree in the graph formed by these D edges. The sum over the sixteen roots is 2D ≥ 32. In any equality-case counterexample there is consequently a deletion with at least two marked centers on its six-cycle.
 
 ## Catalog and earlier distance-fifteen check
 
@@ -302,4 +316,6 @@ python3 check_steiner_sixteen15.py --twenty-large-leaves /tmp/wild-large20.txt
 python3 check_steiner_sixteen15.py --export-nine-edge-seeds 20 /tmp/wild-seeds20.txt
 /tmp/wild-sixcycle16 /tmp/wild-nine20.txt 20 /tmp/wild-seeds20.txt
 /tmp/wild-exteriors15 /tmp/wild-nine20.txt --proper-symmetry
+/tmp/wild-sixcycle16 /tmp/wild-empty-mask20.txt 20 --wedges 0
+test ! -s /tmp/wild-empty-mask20.txt
 ```

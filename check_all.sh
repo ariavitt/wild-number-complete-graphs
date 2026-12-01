@@ -52,4 +52,6 @@ python3 check_steiner_sixteen15.py --twenty-large-leaves "$work/large20.txt"
 python3 check_steiner_sixteen15.py --export-nine-edge-seeds 20 "$work/seeds20.txt"
 "$work/sixcycle16" "$work/nine20.txt" 20 "$work/seeds20.txt"
 "$work/steiner_exteriors15" "$work/nine20.txt" --proper-symmetry
+"$work/sixcycle16" "$work/empty-mask20.txt" 20 --wedges 0
+test ! -s "$work/empty-mask20.txt"
 python3 verify.py
