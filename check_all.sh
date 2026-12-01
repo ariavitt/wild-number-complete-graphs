@@ -47,4 +47,9 @@ python3 check_steiner_hexagon19.py "$work/sixcycle16" "$work/hexagon19.txt"
 "$work/steiner_exteriors15" "$work/hexagon19.txt" --proper-symmetry
 python3 check_steiner_twodoubles15.py "$work/twodoubles20.txt"
 "$work/steiner_exteriors15" "$work/twodoubles20.txt" --proper-symmetry
+python3 check_steiner_sixteen15.py --twenty-large-leaves "$work/large20.txt"
+"$work/steiner_exteriors15" "$work/large20.txt" --proper-symmetry
+python3 check_steiner_sixteen15.py --export-nine-edge-seeds 20 "$work/seeds20.txt"
+"$work/sixcycle16" "$work/nine20.txt" 20 "$work/seeds20.txt"
+"$work/steiner_exteriors15" "$work/nine20.txt" --proper-symmetry
 python3 verify.py

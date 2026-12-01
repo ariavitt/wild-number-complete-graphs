@@ -224,13 +224,30 @@ An eighteen-edge leave at h = 20 has exactly two doubles. The residual graph G h
 
 The two doubles share at most one vertex. At least four vertices are therefore incident to exactly one double and have degree at least six. The degree sum of 48 gives at most ten active vertices, and 24 edges require at least eight. At most one degree-four vertex can be the intersection of the doubles. Two adjacent degree-four vertices outside both doubles have identical closed neighborhoods. Consequently these vertices split into cliques of size j ≤ 5, each joined to a clique on 5 − j other vertices. Here the other vertices are high-degree vertices or the possible exceptional degree-four vertex.
 
-The generator tries 8, 9 and 10 active vertices, all even degree lists summing to 48 with at least four high degrees, and both possibilities for the exceptional vertex when a degree-four vertex exists. It partitions the remaining low vertices into groups, attaches each group to every possible choice of its neighbors, and fills the remaining edges among the other vertices to meet their degrees. Up to relabeling this gives four graphs, on 8, 9, 9 and 10 points. One is ruled out locally and two admit exterior completions. All 98,688 exterior completions after symmetry reduction passed the direct connectivity checks. At h = 20 a counterexample would therefore require a nondecomposable leave with 6, 9, 12 or 15 edges. [Degree enumeration](check_steiner_twodoubles15.py) · [Exterior checker](steiner_exteriors15.cpp)
+The generator tries 8, 9 and 10 active vertices, all even degree lists summing to 48 with at least four high degrees, and both possibilities for the exceptional vertex when a degree-four vertex exists. It partitions the remaining low vertices into groups, attaches each group to every possible choice of its neighbors, and fills the remaining edges among the other vertices to meet their degrees. Up to relabeling this gives four graphs, on 8, 9, 9 and 10 points. One is ruled out locally and two admit exterior completions. All 98,688 exterior completions after symmetry reduction passed the direct connectivity checks. [Degree enumeration](check_steiner_twodoubles15.py) · [Exterior checker](steiner_exteriors15.cpp)
+
+For twelve leave edges, the same 95 nondecomposable charts yield 1,180 residual graphs. For fifteen leave edges, 45 incidences with twenty single triples require at least five wholly contained triangles. Removing one leaves a nondecomposable twelve-edge chart, so adding a triangle in all placements and retaining the graphs with at least five triangles covers the case. There are 173 leave classes and four residual classes. While choosing the singles that use two leave edges, group the possible wedges by their third edge. At most one wedge from any group can be used, because that outside pair belongs to just one single. This grouping exhausts the same choices as selecting wedges individually. [Leave generator](check_steiner_sixteen15.py)
+
+For nine leave edges the eight nondecomposable charts at h = 19 still exhaust the possibilities. With twenty singles, the generator records the choices of triples using at least two leave edges and fills the single and double families simultaneously with eleven doubles. The resulting 297,946 graph representatives agree row for row with a separate enumeration of the initial triple choices. [Seed generator](check_steiner_sixteen15.py) · [Completion search](sixcycle16.cpp)
+
+| Leave edges | Residual classes | Classes with local options and exterior lines | Exterior completions checked after symmetry pruning |
+| ---: | ---: | ---: | ---: |
+| 9 | 297,946 | 207,969 | 3,742,870 |
+| 12 | 1,180 | 1,070 | 165,245 |
+| 15 | 4 | 2 | 2,272 |
+| 18 | 4 | 2 | 98,688 |
+
+Every exterior completion in the table passed the ten-edge check. The table accounts for 4,009,075 completions after symmetry pruning. Therefore, with exactly twenty singly closed triples, a counterexample must have a six-cycle leave.
+
+There is an additional consistency condition for constructing local colorings. A single chooses its unique closing vertex, and a double chooses its unique nonclosing vertex. On a shared pair ab each chosen vertex has one of three roles: a, b, or the third point of its own triple. The two choices must have the same role. Indeed, the coloring must use each of the three occurrences for ab exactly once: a color on the edge ab, color a at b, and color b at a. The single supplies precisely the occurrence omitted by the double. Along any connected component of singles and doubles linked by shared outside pairs, a single initial choice therefore determines all the others. The exterior checks above allow the larger collection of residual graphs before imposing this condition.
 
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
 
-At equality every deletion has h = 20. Count the triples on sixteen vertices contained in no four-set closed by two or more colors, and call their number F. The leave after deleting v consists of precisely the pairs ab for which vab is such a triple. Its size ℓᵥ belongs to {6, 9, 12, 15}, and ∑ᵥ ℓᵥ = 3F. Since dᵥ = 20 − ℓᵥ, the number of doubly closed four-sets is (320 − 3F)/4. The identity h + 2d + 3t = 105 gives 60 + F/2 triply closed four-sets. In particular, F is a multiple of four between 32 and 80. At F = 32 every leave is a six-cycle. The F triples then form a triangulated surface, possibly disconnected: each vertex has a six-cycle link, and every edge lies in two faces. There are sixteen vertices, 48 edges and 32 faces.
+At equality every deletion has h = 20 and a six-cycle leave. Thus each root has d = 20 − 6 = 14 doubles and t = (105 − 20 − 2 · 14)/3 = 19 triples closed by three colors. Counting each four-set at its four roots gives exactly **56 doubly closed** and **76 triply closed** four-sets on sixteen vertices.
+
+Take as faces the triples contained in no four-set closed by two or more colors. At each vertex v the link of these faces consists precisely of the leave pairs after deleting v, so it is a six-cycle. Every vertex belongs to six faces and every edge of the resulting complex belongs to two. There are exactly 32 faces and 48 edges on the sixteen vertices. Each connected component is a closed triangulated surface of Euler characteristic zero, since within that component E = 3V and F = 2V.
 
 ## Catalog and earlier distance-fifteen check
 
@@ -280,4 +297,9 @@ python3 check_steiner_hexagon19.py /tmp/wild-sixcycle16 /tmp/wild-hexagon19.txt 
 /tmp/wild-exteriors15 /tmp/wild-hexagon19.txt --proper-symmetry
 python3 check_steiner_twodoubles15.py /tmp/wild-twodoubles20.txt
 /tmp/wild-exteriors15 /tmp/wild-twodoubles20.txt --proper-symmetry
+python3 check_steiner_sixteen15.py --twenty-large-leaves /tmp/wild-large20.txt
+/tmp/wild-exteriors15 /tmp/wild-large20.txt --proper-symmetry
+python3 check_steiner_sixteen15.py --export-nine-edge-seeds 20 /tmp/wild-seeds20.txt
+/tmp/wild-sixcycle16 /tmp/wild-nine20.txt 20 /tmp/wild-seeds20.txt
+/tmp/wild-exteriors15 /tmp/wild-nine20.txt --proper-symmetry
 ```

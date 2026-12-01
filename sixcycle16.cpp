@@ -80,7 +80,7 @@ struct Generator {
     Row leave{}, pairs[2]{};
     std::array<bool,1<<15> lines[2]{};
     std::set<Row> graphs;
-    std::array<int,19> requests{};
+    std::array<int,20> requests{};
     int request_count = 0;
 
     int singles, leave_size = 6;
@@ -218,8 +218,8 @@ int main(int argc,char** argv) {
     if (argc<2 || (argc>4 && !wedge_case))
         throw std::runtime_error("expected output [single count [nine-edge seed file | --wedges mask]]");
     int singles = argc>=3 ? std::stoi(argv[2]) : 16;
-    if (singles<16 || singles>19 || (singles==19 && argc!=4 && !wedge_case))
-        throw std::runtime_error("expected 16 to 18 singles, or 19 with a nine-edge seed file or wedge mask");
+    if (singles<16 || singles>20 || (singles==20 && argc!=4) || (singles==19 && argc!=4 && !wedge_case))
+        throw std::runtime_error("expected 16 to 18 singles, 19 with a nine-edge seed file or wedge mask, or 20 with a seed file");
     Generator g(singles);
     if (wedge_case) {
         int mask=std::stoi(argv[4]);
@@ -240,7 +240,8 @@ int main(int argc,char** argv) {
         g.graphs.swap(representatives);
         std::cout << g.graphs.size() << " residual graph classes" << std::endl;
         if (argc==4 && ((singles==18 && g.graphs.size()!=1467) ||
-                        (singles==19 && g.graphs.size()!=21927)))
+                        (singles==19 && g.graphs.size()!=21927) ||
+                        (singles==20 && g.graphs.size()!=297946)))
             throw std::runtime_error("unexpected nine-edge residual count");
     }
     std::ofstream out(argv[1]);

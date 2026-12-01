@@ -1,4 +1,4 @@
-"""Enumerate residual graphs at 16–18 singles and generate the non-six-cycle cases at 19."""
+"""Enumerate residual graphs at 16–18 singles and generate the larger leaves at 19 and 20."""
 import argparse
 from itertools import combinations
 from pathlib import Path
@@ -20,17 +20,19 @@ def canonical(edges):
 
 def enumerate_residuals(leave, outputs, singles=16, seeds=None):
     n = 1 + max(b for a,b in leave)
-    heavy = []
+    full_groups = []
+    by_diagonal = {}
     for vertices in combinations(range(n), 3):
         t = triangle(*vertices)
         hits = t & leave
-        if len(hits) >= 2:
-            heavy.append((t, hits))
-    heavy.sort(key=lambda pair: -len(pair[1]))
-    full_triangles = sum(len(hits) == 3 for _, hits in heavy)
-    bonus = [0]*(len(heavy)+1)
-    for i in reversed(range(len(heavy))):
-        bonus[i] = bonus[i+1] + len(heavy[i][1])-1
+        if len(hits) == 3:
+            full_groups.append([(t, hits)])
+        elif len(hits) == 2:
+            # Only one single can cover this outside pair.
+            diagonal, = t - leave
+            by_diagonal.setdefault(diagonal, []).append((t, hits))
+    full_triangles = len(full_groups)
+    groups = full_groups + list(by_diagonal.values())
 
     accepted = set()
 
@@ -79,12 +81,13 @@ def enumerate_residuals(leave, outputs, singles=16, seeds=None):
     demand = {e:3 for e in leave}
     def select(i, slots, outside):
         needed = sum(demand.values())
-        if slots < 0 or needed > slots + bonus[i]:
+        remaining_full = max(0, full_triangles-i)
+        if slots < 0 or needed > slots + len(groups)-i + remaining_full:
             return
         # Only the remaining full leave triangles can supply a third incidence.
-        if needed > 2*slots + max(0, full_triangles-i):
+        if needed > 2*slots + remaining_full:
             return
-        if i == len(heavy):
+        if i == len(groups):
             remaining = [e for e in sorted(leave) for _ in range(demand[e])]
             if seeds is not None:
                 # The remaining singles use one requested pair each, or none.
@@ -100,9 +103,10 @@ def enumerate_residuals(leave, outputs, singles=16, seeds=None):
                 return
             one(remaining, 0, slots, outside, n, -1)
             return
-        t, hits = heavy[i]
         select(i+1, slots, outside)
-        if t.isdisjoint(outside) and all(demand[e] for e in hits):
+        for t, hits in groups[i]:
+            if not all(demand[e] for e in hits):
+                continue
             for e in hits:
                 demand[e] -= 1
             select(i+1, slots-1, outside | (t-leave))
@@ -119,7 +123,9 @@ def main():
     boundary.add_argument('--singles', type=int, choices=(16, 17, 18), default=16)
     boundary.add_argument('--nineteen-large-leaves', dest='singles', action='store_const', const=19,
                           help='check only the 12- and 15-edge leaves at nineteen singles')
-    boundary.add_argument('--export-nine-edge-seeds', type=int, choices=(18, 19), metavar='H',
+    boundary.add_argument('--twenty-large-leaves', dest='singles', action='store_const', const=20,
+                          help='check only the 12- and 15-edge leaves at twenty singles')
+    boundary.add_argument('--export-nine-edge-seeds', type=int, choices=(18, 19, 20), metavar='H',
                           help='write the nine-edge partial single families for the C++ search')
     args = parser.parse_args()
     singles = args.singles
@@ -134,8 +140,8 @@ def main():
             for g in charts.values():
                 enumerate_residuals(g, set(), args.export_nine_edge_seeds, seeds)
         return
-    if singles == 19 and args.six_cycles:
-        parser.error('--nineteen-large-leaves covers only 12 and 15 leave edges')
+    if singles >= 19 and args.six_cycles:
+        parser.error('the large-leave search covers only 12 and 15 leave edges')
     if singles >= 18:
         # Twelve-edge leaves may now be triangle-free. Their cycle lengths
         # partition twelve into parts of size at least four.
@@ -145,7 +151,7 @@ def main():
         for base in add_cycle(cycle(tuple(range(4))), 4):
             twelve.update(add_cycle(base, 4))
     leaves = {9: nine, 12: twelve}
-    if singles == 19:
+    if singles >= 19:
         del leaves[9]
     if singles >= 17:
         # Removing a triangle from a nondecomposable fifteen-edge leave
@@ -178,9 +184,11 @@ def main():
         17: {9: (8,132), 12: (46,1), 15: (1,0)},
         18: {9: (8,1467), 12: (95,9), 15: (9,0)},
         19: {12: (95,65), 15: (41,3)},
+        20: {12: (95,1180), 15: (173,4)},
     }[singles]
-    if {size: (len(checked[size]),len(outputs[size])) for size in leaves} != expected:
-        raise ArithmeticError("unexpected leave or residual class count")
+    observed = {size: (len(checked[size]), len(outputs[size])) for size in leaves}
+    if observed != expected:
+        raise ArithmeticError(f"unexpected leave or residual class count: {observed}")
     if args.six_cycles:
         with args.six_cycles.open() as rows:
             outputs[6] = {canonical_graph(tuple(map(int,row.split()))) for row in rows}
