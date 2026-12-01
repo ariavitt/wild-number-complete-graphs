@@ -71,4 +71,7 @@ test "$(wc -l < "$work/three20.txt" | tr -d ' ')" = 12187283
 "$work/steiner_exteriors15" "$work/three20.txt" --proper-symmetry
 python3 check_steiner_three_isolates20.py "$work/three-isolates20.txt"
 "$work/steiner_exteriors15" "$work/three-isolates20.txt" --proper-symmetry
+python3 check_steiner_thirteen_active20.py "$work/thirteen-active20.txt"
+test "$(wc -l < "$work/thirteen-active20.txt" | tr -d ' ')" = 134767
+"$work/steiner_exteriors15" "$work/thirteen-active20.txt" --proper-symmetry
 python3 verify.py

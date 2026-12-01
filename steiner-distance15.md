@@ -283,6 +283,22 @@ Otherwise each pair in U lies on a mixed triangle with an active point. The thre
 
 The union of the two lists has **3,979 classes**. The checker excluded 60 locally and verified all **18,651** exterior completions after symmetry pruning, with 1,408 requiring branching on local choices. The enumeration covers every permitted exterior decomposition before imposing the extra single- and double-triple requirements. Thus a counterexample at this boundary must use **13, 14 or 15 active vertices** in G. [Residual generator](check_steiner_three_isolates20.py) · [Connectivity checker](steiner_exteriors15.cpp)
 
+### Thirteen active points and two isolates
+
+Write A for the thirteen active points and u,v for the two isolates of the residual graph. The exterior triangle on uv has a unique third point p in A. At u the remaining twelve points of A form a perfect matching, and likewise at v. These matchings are edge-disjoint. Their union is a collection of alternating even cycles on A minus p, each of length at least four. The only cycle-length lists are 12, 8+4, 6+6 and 4+4+4. This accounts for thirteen of the nineteen exterior triangles. The other six lie wholly in A.
+
+Let S be the union of these six triangles. Their eighteen distinct pairs require at least seven points. When |S| = 7 the three unused pairs within S form a triangle: all seven unused degrees are even. When |S| = 8 the ten unused pairs have odd degrees, at most five since every support point lies on at least one triangle. In both cases every alternating-cycle edge within S must be unused by the triangles.
+
+For each cycle-length list, choose the support S up to rotations and reflections of the cycles and exchanges of cycles of equal length, keeping track of whether p belongs to S. Enumerate the unused pairs within S, forcing the cycle edges and fixing the remaining choices at each vertex in increasing order. Require a positive even covered degree at every support point and a triangle decomposition of the eighteen covered pairs. Remove the cycle edges and the covered pairs from the complete graph on A. Every actual residual graph for either support size occurs in this enumeration. A second implementation constructed the seven-point case by choosing the missing triangle explicitly and the eight-point case by completing the odd degrees.
+
+| Support of the six exterior triangles in A | Residual classes up to relabeling |
+| --- | ---: |
+| Seven points | 69 |
+| Eight points | 32,362 |
+| Union | 32,368 |
+
+The same residual graph may have more than one exterior decomposition. Across the union, local deductions excluded 5,703 graphs. The other 26,665 admitted exterior completions. All **234,421** completions after symmetry reduction passed the ten-edge witness check, including 191 requiring branching on local matching choices. Thus any counterexample on thirteen active points requires the six wholly active exterior triangles to cover **at least nine points**. This restriction applies to all center patterns. [Residual enumeration](check_steiner_thirteen_active20.py) · [Witness checker](steiner_exteriors15.cpp)
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -368,4 +384,6 @@ LC_ALL=C sort -u /tmp/wild-three20-7.txt /tmp/wild-three20-11.txt /tmp/wild-thre
 /tmp/wild-exteriors15 /tmp/wild-three20.txt --proper-symmetry
 python3 check_steiner_three_isolates20.py /tmp/wild-three-isolates20.txt
 /tmp/wild-exteriors15 /tmp/wild-three-isolates20.txt --proper-symmetry
+python3 check_steiner_thirteen_active20.py --canonical /tmp/wild-thirteen-active20.txt
+/tmp/wild-exteriors15 /tmp/wild-thirteen-active20.txt --proper-symmetry
 ```
