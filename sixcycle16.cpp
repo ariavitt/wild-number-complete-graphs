@@ -100,6 +100,12 @@ struct Generator {
             for (int u=0; u<n; ++u) demand[side] += pop(pairs[1-side][u] & ~pairs[side][u]);
             demand[side] /= 2;
             if (demand[side] > 3*slots[side]) return;
+            if (leave_size==6 && singles==20) {
+                int crossing=0;
+                for (int u=0; u<6; ++u)
+                    crossing+=pop(pairs[1-side][u] & ~pairs[side][u] & ~63);
+                if (crossing > 2*slots[side]) return;
+            }
         }
         if (!zeros && !doubles) {
             Row g = pairs[0];

@@ -230,23 +230,76 @@ struct Exterior {
         return bad;
     }
 
+    void verify_color(const Graph& block,int c,const Edges& local) const {
+        int parts[5] = {1,2,4,8,16};
+        auto join = [&](int edge) {
+            int u = first(edge), v = first(edge ^ (1<<u));
+            int merged = parts[block[u]] | parts[block[v]];
+            for (int& part : parts) if (part & merged) part = merged;
+        };
+        for (int edge : fixed[c]) join(edge);
+        for (int edge : local) join(edge);
+        if (parts[0]!=31) throw std::runtime_error("disconnected certificate");
+    }
+
     void verify_blocks(const Graph& block) const {
-        // Independent of cut masks: join the blocks along actual matching edges.
-        for (int c=0; c<15; ++c) {
-            auto check = [&](const Edges& local) {
-                int parts[5] = {1,2,4,8,16};
-                auto join = [&](int edge) {
-                    int u = first(edge), v = first(edge ^ (1<<u));
-                    int merged = parts[block[u]] | parts[block[v]];
-                    for (int& part : parts) if (part & merged) part = merged;
-                };
-                for (int edge : fixed[c]) join(edge);
-                for (int edge : local) join(edge);
-                if (parts[0]!=31) throw std::runtime_error("disconnected certificate");
-            };
-            if (selected[c]) check(*selected[c]);
-            else for (const Edges& local : options[c]) check(local);
+        for (int c=0;c<15;++c) {
+            if (selected[c]) verify_color(block,c,*selected[c]);
+            else for (const auto& local:options[c]) verify_color(block,c,local);
         }
+    }
+
+    // Any counterexample must block each candidate layout. Branch on the
+    // still-compatible matching choices that disconnect one such layout.
+    void verify_blockers() {
+        struct Option { int color; const Edges* local; Bank bad; };
+        std::vector<Option> pool;
+        for (int c=0;c<15;++c) for (const auto& local:options[c])
+            pool.push_back({c,&local,matching_failures(c,local)});
+        Graph used{};
+        auto visit = [&](auto&& self, Bank live) -> void {
+            std::vector<const Option*> possible;
+            std::array<int,15> sizes{};
+            for (const auto& opt:pool) {
+                if (selected[opt.color]) continue;
+                bool clash=false;
+                for (int e:*opt.local) if (used[first(e)] & (e^(e&-e))) {clash=true;break;}
+                if (!clash) {possible.push_back(&opt); ++sizes[opt.color];}
+            }
+            for (int c=0;c<15;++c) if (!selected[c] && !sizes[c]) return;
+            int layout=-1, best=static_cast<int>(possible.size())+1;
+            for (unsigned word=0;word<live.size() && best;++word) {
+                for (Mask bits=live[word];bits && best;bits&=bits-1) {
+                    Mask bit=bits&-bits;
+                    int cost=0;
+                    for (const Option* opt:possible)
+                        if ((opt->bad[word]&bit) && ++cost>=best) break;
+                    if (cost<best) {best=cost;layout=64*word+__builtin_ctzll(bit);}
+                }
+            }
+            if (layout<0) throw std::runtime_error("partition bank exhausted");
+            // Check connectivity directly for every choice credited to this
+            // layout. The remaining compatible choices each get a child.
+            const Graph& blocks=layouts.block[layout];
+            for (int c=0;c<15;++c) if (selected[c]) verify_color(blocks,c,*selected[c]);
+            int word=layout/64;
+            Mask bit=Mask(1)<<(layout%64);
+            for (const Option* opt:possible) {
+                if (!(opt->bad[word]&bit)) {
+                    verify_color(blocks,opt->color,*opt->local);
+                    continue;
+                }
+                auto next=live;
+                for (unsigned j=0;j<next.size();++j) next[j]&=~opt->bad[j];
+                selected[opt->color]=opt->local;
+                for (int e:*opt->local) used[first(e)]^=e^(e&-e);
+                self(self,next);
+                for (int e:*opt->local) used[first(e)]^=e^(e&-e);
+                selected[opt->color]=nullptr;
+            }
+        };
+        Bank all; all.fill(~Mask(0));
+        visit(visit,all);
     }
 
     void verify_tuples() {
@@ -263,7 +316,6 @@ struct Exterior {
             const Bank& bad = failures(order[c]);
             for (unsigned i=0; i<bad.size(); ++i) suffix[c][i] = suffix[c+1][i] & ~bad[i];
         }
-        Graph occupied{};
         auto visit = [&](auto&& self, int c, Bank common) -> void {
             for (unsigned i=0; i<common.size(); ++i)
                 if (Mask success = common[i] & suffix[c][i]) {
@@ -273,21 +325,11 @@ struct Exterior {
             if (c==15) throw std::runtime_error("uncovered matching tuple");
             int color = order[c];
             for (const Edges& local : options[color]) {
-                if (proper) {
-                    bool clash=false;
-                    for (int edge:local) {
-                        int a=first(edge);
-                        if (occupied[a]&(edge^(1<<a))) {clash=true;break;}
-                    }
-                    if (clash) continue;
-                    for (int edge:local) occupied[first(edge)]^=edge^(edge&-edge);
-                }
                 Bank bad = matching_failures(color,local), next = common;
                 for (unsigned i=0; i<next.size(); ++i) next[i] &= ~bad[i];
                 selected[color] = &local;
                 self(self,c+1,next);
                 selected[color] = nullptr;
-                if (proper) for (int edge:local) occupied[first(edge)]^=edge^(edge&-edge);
             }
         };
         Bank all;
@@ -318,7 +360,8 @@ struct Exterior {
             }
         }
         ++split;
-        verify_tuples();
+        if (proper) verify_blockers();
+        else verify_tuples();
     }
 
     void cover(int left, int unused = 0) {

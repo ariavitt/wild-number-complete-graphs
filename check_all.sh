@@ -54,4 +54,7 @@ python3 check_steiner_sixteen15.py --export-nine-edge-seeds 20 "$work/seeds20.tx
 "$work/steiner_exteriors15" "$work/nine20.txt" --proper-symmetry
 "$work/sixcycle16" "$work/empty-mask20.txt" 20 --wedges 0
 test ! -s "$work/empty-mask20.txt"
+"$work/sixcycle16" "$work/one-center20.txt" 20 --wedges 1
+test "$(wc -l < "$work/one-center20.txt" | tr -d ' ')" = 85711
+"$work/steiner_exteriors15" "$work/one-center20.txt" --proper-symmetry
 python3 verify.py

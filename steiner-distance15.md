@@ -249,6 +249,10 @@ Of the 18 − 2w singles using exactly one cycle edge, the other 18 − 2w − k
 
 At h = 20 a six-cycle without a marked center is therefore impossible. Running the generator without this inequality also gave zero residual classes for the empty mask. A counterexample at this boundary would need at least one single made of three consecutive cycle vertices. With just one such single it would need at least two of the three diameters for the internal one-edge singles.
 
+**Exactly one marked center.** All six choices of the center are equivalent under rotation. Mask 1 has one two-edge single, sixteen one-edge singles, three zero-edge singles and fourteen doubles. During simultaneous completion, count the crossing pairs already present on each side that the opposite side must still cover. Each remaining triangle on that opposite side can supply at most two crossing pairs. Using this bound and repeating the search without it produced identical lists of 85,711 canonical 48-edge residual graphs. Local deductions ruled out 147. Exactly 29,489 had local options and an exterior completion, giving 116,664 exterior completions after isolated-point symmetry reduction.
+
+For 557 completions the checker branched on local matching choices. In this branch, retain layouts that connect the matchings already chosen. Select a retained layout with the fewest compatible remaining matching choices that disconnect it. Directly verify connectivity for the selected matchings and for every compatible choice credited as passing. Any tuple for which this layout fails must include at least one of the disconnecting choices. Recurse on each such choice, marking its residual edges as occupied and discarding layouts it disconnects. Each child fixes a previously unfixed color. A color with no compatible matching rules out that branch, and exhausting the layout bank raises an error. All branches passed. Thus a counterexample at h = 20 requires **at least two** marked centers. [Six-cycle generator](sixcycle16.cpp) · [Witness checker](steiner_exteriors15.cpp)
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -261,7 +265,7 @@ The six-cycle cases at different roots are linked. For each of the 48 surface ed
 
 Let D count the listed four-sets closed by a color. Any four-set containing a face is closed by at most one color by the definition of a face. Each face abc belongs to exactly three singly closed four-sets. For each of its three edges the matching of that edge pairs the remaining vertex with a unique fourth point. These three matches have different colors and give different four-sets, and every color closing a four-set containing abc must pair two of a,b,c. There are therefore 96 incidences between faces and singly closed four-sets. Among the 80 singly closed four-sets, the numbers containing two, one and zero faces are D, 96 − 2D and D − 16. In particular D ≥ 16.
 
-At root v a marked center u corresponds precisely to a singly closed four-set containing both faces through the edge vu. Thus the number of marked centers at v is its degree in the graph formed by these D edges. The sum over the sixteen roots is 2D ≥ 32. In any equality-case counterexample there is consequently a deletion with at least two marked centers on its six-cycle.
+At root v a marked center u corresponds precisely to a singly closed four-set containing both faces through the edge vu. Thus the number of marked centers at v is its degree in the graph formed by these D edges. The sum over the sixteen roots is 2D ≥ 32. The one-center check strengthens this average bound: the graph formed by the D edges has minimum degree at least two. If D = 16, it is a spanning disjoint union of cycles and every deletion has exactly two marked centers.
 
 ## Catalog and earlier distance-fifteen check
 
@@ -318,4 +322,6 @@ python3 check_steiner_sixteen15.py --export-nine-edge-seeds 20 /tmp/wild-seeds20
 /tmp/wild-exteriors15 /tmp/wild-nine20.txt --proper-symmetry
 /tmp/wild-sixcycle16 /tmp/wild-empty-mask20.txt 20 --wedges 0
 test ! -s /tmp/wild-empty-mask20.txt
+/tmp/wild-sixcycle16 /tmp/wild-one-center20.txt 20 --wedges 1
+/tmp/wild-exteriors15 /tmp/wild-one-center20.txt --proper-symmetry
 ```
