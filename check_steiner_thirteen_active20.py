@@ -1,4 +1,4 @@
-"""Thirteen active points with six internal exterior lines supported on seven or eight points."""
+"""Thirteen active points with six internal exterior lines on small supports."""
 import argparse
 from itertools import combinations
 from pathlib import Path
@@ -63,12 +63,7 @@ def residuals(base, points):
     yield from fill(0, len(pairs) - 18 - len(required))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output', type=Path)
-    parser.add_argument('--canonical', action='store_true', help='also identify isomorphic rows')
-    args = parser.parse_args()
-    graphs = set()
+def cycle_bases():
     for sizes in ((12,), (8,4), (6,6), (4,4,4)):
         base = [0]*13
         start = 0
@@ -79,6 +74,26 @@ def main():
                 base[a] |= 1 << b
                 base[b] |= 1 << a
             start += length
+        yield sizes, base
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--canonical', action='store_true', help='also identify isomorphic rows')
+    mode.add_argument('--nine-supports', action='store_true',
+                      help='write cycle masks and nine-point supports for the C++ generator')
+    args = parser.parse_args()
+    if args.nine_supports:
+        with args.output.open('w') as out:
+            for sizes, base in cycle_bases():
+                for points in supports(sizes, 9):
+                    print(*base, *points, file=out)
+        return
+
+    graphs = set()
+    for sizes, base in cycle_bases():
         for size in (7,8):
             for points in supports(sizes, size):
                 graphs.update(residuals(base, points))

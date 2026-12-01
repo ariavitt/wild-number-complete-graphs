@@ -74,4 +74,10 @@ python3 check_steiner_three_isolates20.py "$work/three-isolates20.txt"
 python3 check_steiner_thirteen_active20.py "$work/thirteen-active20.txt"
 test "$(wc -l < "$work/thirteen-active20.txt" | tr -d ' ')" = 134767
 "$work/steiner_exteriors15" "$work/thirteen-active20.txt" --proper-symmetry
+python3 check_steiner_thirteen_active20.py --nine-supports "$work/nine-supports.txt"
+test "$(wc -l < "$work/nine-supports.txt" | tr -d ' ')" = 105
+c++ -O3 -std=c++17 steiner_nine_support20.cpp -o "$work/steiner_nine_support20"
+"$work/steiner_nine_support20" "$work/nine-supports.txt" "$work/nine-graphs.txt"
+test "$(wc -l < "$work/nine-graphs.txt" | tr -d ' ')" = 1292698
+"$work/steiner_exteriors15" "$work/nine-graphs.txt" --proper-symmetry
 python3 verify.py

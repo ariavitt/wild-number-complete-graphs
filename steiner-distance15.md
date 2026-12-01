@@ -299,6 +299,12 @@ For each cycle-length list, choose the support S up to rotations and reflections
 
 The same residual graph may have more than one exterior decomposition. Across the union, local deductions excluded 5,703 graphs. The other 26,665 admitted exterior completions. All **234,421** completions after symmetry reduction passed the ten-edge witness check, including 191 requiring branching on local matching choices. Thus any counterexample on thirteen active points requires the six wholly active exterior triangles to cover **at least nine points**. This restriction applies to all center patterns. [Residual enumeration](check_steiner_thirteen_active20.py) · [Witness checker](steiner_exteriors15.cpp)
 
+#### Nine-point support
+
+Suppose the six exterior triangles in A together use exactly nine points. For the four cycle types above, respectively, the nine-point supports have 41, 35, 18 and 11 orbits. For each representative, start with the complete graph on A and remove the alternating-cycle edges. List the 84 triples on the support in a fixed order. Choose six in increasing order, removing their edges as they are chosen. A triple is eligible if all three of its edges are still present. Retain the result precisely when the six triples cover the whole support. Every eligible family appears once for this fixed labeled support, since sorting its six triples gives its unique search path.
+
+Across the 105 representatives the generator found 8,818,928 families. Their residual graphs fall into **1,292,698** classes up to vertex relabeling. Local deductions excluded 295,165 classes. The other 997,533 admitted exterior completions. All **6,771,245** completions visited after symmetry reduction passed the ten-edge witness check, including 1,647 that required branching on matching choices. Together with the seven- and eight-point checks, this proves that a counterexample with thirteen active points must have **at least ten points** in the union of its six wholly active exterior triangles. The checks impose no restriction on the multiplicities of the nine points or on the positions of the marked centers. [Support representatives](check_steiner_thirteen_active20.py) · [Triangle enumeration](steiner_nine_support20.cpp) · [Witness checker](steiner_exteriors15.cpp)
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -386,4 +392,8 @@ python3 check_steiner_three_isolates20.py /tmp/wild-three-isolates20.txt
 /tmp/wild-exteriors15 /tmp/wild-three-isolates20.txt --proper-symmetry
 python3 check_steiner_thirteen_active20.py --canonical /tmp/wild-thirteen-active20.txt
 /tmp/wild-exteriors15 /tmp/wild-thirteen-active20.txt --proper-symmetry
+python3 check_steiner_thirteen_active20.py --nine-supports /tmp/wild-nine-supports.txt
+c++ -O3 -std=c++17 steiner_nine_support20.cpp -o /tmp/wild-nine-support20
+/tmp/wild-nine-support20 /tmp/wild-nine-supports.txt /tmp/wild-nine-graphs.txt
+/tmp/wild-exteriors15 /tmp/wild-nine-graphs.txt --proper-symmetry
 ```
