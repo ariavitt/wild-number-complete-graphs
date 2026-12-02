@@ -80,4 +80,9 @@ c++ -O3 -std=c++17 steiner_nine_support20.cpp -o "$work/steiner_nine_support20"
 "$work/steiner_nine_support20" "$work/nine-supports.txt" "$work/nine-graphs.txt"
 test "$(wc -l < "$work/nine-graphs.txt" | tr -d ' ')" = 1292698
 "$work/steiner_exteriors15" "$work/nine-graphs.txt" --proper-symmetry
+python3 check_steiner_thirteen_active20.py --ten-supports "$work/ten-supports.txt"
+test "$(wc -l < "$work/ten-supports.txt" | tr -d ' ')" = 54
+"$work/steiner_nine_support20" "$work/ten-supports.txt" "$work/ten-graphs.txt" --ten
+test "$(wc -l < "$work/ten-graphs.txt" | tr -d ' ')" = 11012357
+"$work/steiner_exteriors15" "$work/ten-graphs.txt" --proper-symmetry
 python3 verify.py

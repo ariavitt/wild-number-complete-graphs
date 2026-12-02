@@ -84,11 +84,14 @@ def main():
     mode.add_argument('--canonical', action='store_true', help='also identify isomorphic rows')
     mode.add_argument('--nine-supports', action='store_true',
                       help='write cycle masks and nine-point supports for the C++ generator')
+    mode.add_argument('--ten-supports', action='store_true',
+                      help='write cycle masks and ten-point supports for the C++ generator')
     args = parser.parse_args()
-    if args.nine_supports:
+    if args.nine_supports or args.ten_supports:
+        size = 10 if args.ten_supports else 9
         with args.output.open('w') as out:
             for sizes, base in cycle_bases():
-                for points in supports(sizes, 9):
+                for points in supports(sizes, size):
                     print(*base, *points, file=out)
         return
 
