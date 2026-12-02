@@ -352,6 +352,29 @@ Enumerate these degree lists in increasing order within each of the two groups d
 
 Their union contains **32,006** classes. Local deductions ruled out 15,340. A further 767 admitted no exterior completion after the local checks. For the other 15,899 graphs, all **634,952** exterior completions after symmetry reduction passed the ten-edge check, including 576 requiring branching on matching choices. Thus at twenty singly closed triples and fourteen active vertices the twelve wholly active exterior triangles in a counterexample must cover **at least twelve points**. [Graph generator](steiner_fourteen_support11.cpp) · [Witness checker](steiner_exteriors15.cpp)
 
+#### Twelve support points among fourteen active vertices
+
+Let x and y be the two active vertices outside S. If the exterior matching pairs them together, both have all twelve support points as residual neighbors and the cut has size 24. Otherwise their matching partners are two different support points. The residual graph then contains xy, each of x and y has eleven neighbors in S, and the cut has size 22. These two possibilities determine all edges incident to x or y up to relabeling.
+
+The induced graph H on S has 24 edges in the first case and 25 in the second, since the full residual graph has 48 edges. At each support point v, one incident pair is used by the exterior matching and at least two more by a wholly active exterior triangle. Thus its residual degree is at most ten. The minimum remains four and the degree is even. If r is the number of neighbors of v outside S and d its degree in H, the degree-list enumeration above therefore uses 4 ≤ d+r ≤ 10.
+
+After completing each row, the generator applies Havel–Hakimi to the remaining degree demands. All edges still to be chosen join two later vertices, so every genuine completion passes this test.
+
+For any subset U of S, moving U to the shore containing x and y gives a cut of size
+
+    b + ∑_{v in U} (d(v) − r(v)) − 2|E(H[U])|,
+
+where b is 22 or 24. Reject a graph if any such cut exceeds 32. A vertex whose addition gives a nonpositive gain at a partial subset can be skipped in that branch: its gain can only decrease when other vertices are added. An inclusion-minimal violating subset therefore has positive gain at every step of its construction. After this test the generator restores x and y and checks the two-common-neighbor condition on every residual edge.
+
+A second enumeration deletes a vertex of maximum degree k from H. The remaining eleven-point graph has |E(H)|−k edges, maximum degree at most k and minimum degree at least one. Enumerate these graphs up to relabeling. When b=24 all degrees in H are even, so the deleted vertex must be joined to exactly the odd-degree vertices of the smaller graph. When b=22, exactly the two support partners of x and y have odd degree in H. Try each possible pair of odd-degree vertices of H, including the deleted point in the pair precisely when k is odd. The neighbors to restore are the symmetric difference of the smaller graph's odd-degree set and the designated odd-degree set on its remaining vertices. Require exactly k neighbors. This covers k=4,6,8 for b=24 and k=5 through 9 for b=22. The cross-check used geng 2.8.9 on eleven points and tested cuts by direct subset enumeration. For each cut size the sorted list of canonical graphs agreed byte for byte with the row generator. [nauty and Traces](https://pallini.di.uniroma1.it/)
+
+| Cut size | Residual classes | Ruled out locally | Admit exterior completions | Completions checked | Required branching |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 22 | 8,421,606 | 2,958,460 | 4,041,026 | 44,287,557 | 8 |
+| 24 | 290,494 | 165,425 | 118,045 | 6,750,917 | 0 |
+
+The two lists are disjoint: x and y are the only degree-twelve vertices, and their adjacency distinguishes the two cuts. Across both lists, all **51,038,474** exterior completions visited after symmetry reduction passed the ten-edge witness check. The remaining classes in each row had local options but no exterior completion after the deductions. For a counterexample on fourteen active vertices at h = 20, the twelve wholly active exterior triangles must therefore cover **thirteen or fourteen points**. In particular at most one of the fourteen active vertices can have residual degree twelve. [Residual enumeration](steiner_fourteen_support11.cpp) · [Witness checker](steiner_exteriors15.cpp)
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -459,4 +482,9 @@ for cut in 30 32; do
 done
 LC_ALL=C sort -u /tmp/wild-fourteen-cut-30.txt /tmp/wild-fourteen-cut-32.txt > /tmp/wild-fourteen-support11.txt
 /tmp/wild-exteriors15 /tmp/wild-fourteen-support11.txt --proper-symmetry
+for cut in 22 24; do
+    /tmp/wild-fourteen-support11 "$cut" "/tmp/wild-fourteen-cut-$cut.txt"
+done
+LC_ALL=C sort -u /tmp/wild-fourteen-cut-22.txt /tmp/wild-fourteen-cut-24.txt > /tmp/wild-fourteen-support12.txt
+/tmp/wild-exteriors15 /tmp/wild-fourteen-support12.txt --proper-symmetry
 ```

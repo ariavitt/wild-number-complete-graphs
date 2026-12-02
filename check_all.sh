@@ -104,4 +104,10 @@ done
 LC_ALL=C sort -u "$work/fourteen-cut-30.txt" "$work/fourteen-cut-32.txt" > "$work/fourteen-support11.txt"
 test "$(wc -l < "$work/fourteen-support11.txt" | tr -d ' ')" = 32006
 "$work/steiner_exteriors15" "$work/fourteen-support11.txt" --proper-symmetry
+for cut in 22 24; do
+    "$work/steiner_fourteen_support11" "$cut" "$work/fourteen-cut-$cut.txt"
+done
+LC_ALL=C sort -u "$work/fourteen-cut-22.txt" "$work/fourteen-cut-24.txt" > "$work/fourteen-support12.txt"
+test "$(wc -l < "$work/fourteen-support12.txt" | tr -d ' ')" = 8712100
+"$work/steiner_exteriors15" "$work/fourteen-support12.txt" --proper-symmetry
 python3 verify.py
