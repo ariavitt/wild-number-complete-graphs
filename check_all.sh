@@ -85,4 +85,16 @@ test "$(wc -l < "$work/ten-supports.txt" | tr -d ' ')" = 54
 "$work/steiner_nine_support20" "$work/ten-supports.txt" "$work/ten-graphs.txt" --ten
 test "$(wc -l < "$work/ten-graphs.txt" | tr -d ' ')" = 11012357
 "$work/steiner_exteriors15" "$work/ten-graphs.txt" --proper-symmetry
+for n in 11 12 13; do
+    case "$n" in
+        11) seeds=25; classes=7812373 ;;
+        12) seeds=9; classes=5783693 ;;
+        13) seeds=4; classes=1319279 ;;
+    esac
+    python3 check_steiner_thirteen_active20.py --support-size "$n" "$work/supports-$n.txt"
+    test "$(wc -l < "$work/supports-$n.txt" | tr -d ' ')" = "$seeds"
+    "$work/steiner_nine_support20" "$work/supports-$n.txt" "$work/graphs-$n.txt" --support-size "$n"
+    test "$(wc -l < "$work/graphs-$n.txt" | tr -d ' ')" = "$classes"
+    "$work/steiner_exteriors15" "$work/graphs-$n.txt" --proper-symmetry
+done
 python3 verify.py

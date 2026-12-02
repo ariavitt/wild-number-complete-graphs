@@ -82,13 +82,13 @@ def main():
     parser.add_argument('output', type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--canonical', action='store_true', help='also identify isomorphic rows')
-    mode.add_argument('--nine-supports', action='store_true',
-                      help='write cycle masks and nine-point supports for the C++ generator')
-    mode.add_argument('--ten-supports', action='store_true',
-                      help='write cycle masks and ten-point supports for the C++ generator')
+    mode.add_argument('--nine-supports', dest='support_size', action='store_const', const=9)
+    mode.add_argument('--ten-supports', dest='support_size', action='store_const', const=10)
+    mode.add_argument('--support-size', type=int, choices=range(9, 14),
+                      help='write cycle masks and supports of this size for the C++ generator')
     args = parser.parse_args()
-    if args.nine_supports or args.ten_supports:
-        size = 10 if args.ten_supports else 9
+    if args.support_size:
+        size = args.support_size
         with args.output.open('w') as out:
             for sizes, base in cycle_bases():
                 for points in supports(sizes, size):

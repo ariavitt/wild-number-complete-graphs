@@ -313,11 +313,31 @@ The search found **88,464,251** triangle families across the representatives. As
 
 Up to relabeling there were **11,012,357** residual graphs. Local deductions excluded 3,877,195. For the remaining 7,135,162, the checker verified ten-edge witnesses for all **38,513,781** exterior completions visited after symmetry reduction. Of these, 3,317 required branching on matching choices. Thus for a counterexample with twenty singly closed triples and thirteen active vertices, the six wholly active exterior triangles must together cover **at least eleven points**. [Triangle enumeration](steiner_nine_support20.cpp) · [Witness checker](steiner_exteriors15.cpp)
 
+#### Supports of eleven to thirteen points
+
+In any candidate residual graph G every edge has at least two distinct common neighbors. A leave edge lies in three distinct single triples. An edge of a double triple lies both in that double and in a different single. Each of these triples lies entirely in G, because a pair on an exterior triangle has already used all three occurrences. Thus the generator can discard graphs that fail the common-neighbor test before identifying isomorphic graphs. It also discards any graph with a new isolate among the thirteen designated active points.
+
+For each of the three support sizes we again choose the six edge-disjoint triangles in a fixed order. Their union must equal the chosen support. For the cycle types 12, 8+4, 6+6 and 4+4+4 the orbit counts are respectively (7, 9, 5, 4) for eleven points, (2, 3, 2, 2) for twelve and (1, 1, 1, 1) for thirteen.
+
+The independent enumeration by least vertex described for ten points reproduced the triangle-family count for every support representative before the common-neighbor test. The remaining columns count canonical graphs and their exterior completions separately at each support size. A graph can occur at more than one size.
+
+| Support size | Triangle families | Residual classes after the test | Excluded locally | Admit completions | Completions checked | Required branching |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 11 | 415,842,598 | 7,812,373 | 1,239,919 | 6,572,454 | 27,835,318 | 146 |
+| 12 | 592,458,356 | 5,783,693 | 1,285,365 | 4,498,328 | 14,130,092 | 22 |
+| 13 | 891,109,396 | 1,319,279 | 404,917 | 914,362 | 2,192,587 | 0 |
+
+All completions passed the ten-edge witness check. The six triangles contain eighteen distinct pairs and therefore use at least seven points. The support checks from seven through thirteen exhaust all possibilities on thirteen active vertices. Consequently **a counterexample on K₁₅ with exactly twenty singly closed triples must have fourteen or fifteen active vertices**. [Support representatives](check_steiner_thirteen_active20.py) · [Residual generator](steiner_nine_support20.cpp) · [Connectivity checker](steiner_exteriors15.cpp)
+
+With fourteen active vertices A there is one isolate u. The seven exterior triangles through u pair up A in a perfect matching. The other twelve exterior triangles lie in A, avoid the matching edges and use 36 distinct pairs. They must cover at least ten points. On nine points their 36 pairs would exhaust every pair, whereas a matching of seven pairs allows at most seven points with no matched pair among them.
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
 
 At equality every deletion has h = 20 and a six-cycle leave. Thus each root has d = 20 − 6 = 14 doubles and t = (105 − 20 − 2 · 14)/3 = 19 triples closed by three colors. Counting each four-set at its four roots gives exactly **56 doubly closed** and **76 triply closed** four-sets on sixteen vertices.
+
+At equality, the pairs lying in seven triply closed four-sets form a matching, so there are at most eight such pairs. Indeed, fix a root v and another vertex u. Each triply closed four-set containing both gives an exterior triangle through u after deleting v. Such triangles use disjoint pairs of the other fourteen vertices. There are seven exactly when they cover all fourteen, equivalently when u is isolated in the residual graph at v. The fourteen-active-vertex lower bound allows at most one such u for each v.
 
 Take as faces the triples contained in no four-set closed by two or more colors. At each vertex v the link of these faces consists precisely of the leave pairs after deleting v, so it is a six-cycle. Every vertex belongs to six faces and every edge of the resulting complex belongs to two. There are exactly 32 faces and 48 edges on the sixteen vertices. Each connected component is a closed triangulated surface of Euler characteristic zero, since within that component E = 3V and F = 2V.
 
@@ -407,4 +427,9 @@ c++ -O3 -std=c++17 steiner_nine_support20.cpp -o /tmp/wild-nine-support20
 python3 check_steiner_thirteen_active20.py --ten-supports /tmp/wild-ten-supports.txt
 /tmp/wild-nine-support20 /tmp/wild-ten-supports.txt /tmp/wild-ten-graphs.txt --ten
 /tmp/wild-exteriors15 /tmp/wild-ten-graphs.txt --proper-symmetry
+for n in 11 12 13; do
+    python3 check_steiner_thirteen_active20.py --support-size "$n" "/tmp/wild-supports-$n.txt"
+    /tmp/wild-nine-support20 "/tmp/wild-supports-$n.txt" "/tmp/wild-graphs-$n.txt" --support-size "$n"
+    /tmp/wild-exteriors15 "/tmp/wild-graphs-$n.txt" --proper-symmetry
+done
 ```

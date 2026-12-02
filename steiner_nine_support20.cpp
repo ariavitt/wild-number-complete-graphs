@@ -1,10 +1,11 @@
-// Enumerate six pair-disjoint exterior triangles with a prescribed support of nine or ten points.
+// Enumerate six pair-disjoint exterior triangles with a prescribed support of nine to thirteen points.
 #include "steiner_canonical_row.h"
 
 #include <fstream>
 #include <iostream>
 #include <set>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 using Triangle = std::array<int, 3>;
@@ -16,6 +17,18 @@ struct Search {
     int support_size;
     long long families = 0;
 
+    bool can_support_singles_and_doubles() const {
+        for (int a = 0; a < 13; ++a) {
+            if (!residual[a]) return false;
+            for (int later = residual[a] >> (a + 1); later; later &= later - 1) {
+                int b = a + 1 + vertex(later);
+                int common = residual[a] & residual[b];
+                if (!(common & (common - 1))) return false;
+            }
+        }
+        return true;
+    }
+
     void toggle(int a, int b) {
         residual[a] ^= 1 << b;
         residual[b] ^= 1 << a;
@@ -25,6 +38,7 @@ struct Search {
         if (remaining == 0) {
             if (pop(covered) == support_size) {
                 ++families;
+                if (support_size >= 11 && !can_support_singles_and_doubles()) return;
                 representatives.insert(canonical_row(residual));
             }
             return;
@@ -41,8 +55,16 @@ struct Search {
 };
 
 int main(int argc, char** argv) {
-    bool ten = argc == 4 && std::string(argv[3]) == "--ten";
-    if (argc != 3 && !ten) throw std::runtime_error("expected input supports, output graphs and optional --ten");
+    int support_size = 9;
+    if (argc == 4 && std::string(argv[3]) == "--ten") support_size = 10;
+    else if (argc == 5 && std::string(argv[3]) == "--support-size") {
+        const std::string value = argv[4];
+        if (value != "9" && value != "10" && value != "11" && value != "12" && value != "13")
+            throw std::runtime_error("support size must be between nine and thirteen");
+        support_size = std::stoi(value);
+    } else if (argc != 3) {
+        throw std::runtime_error("expected input supports, output graphs and optional --support-size N");
+    }
     std::ifstream input(argv[1]);
     std::ofstream output(argv[2]);
     if (!input || !output) throw std::runtime_error("could not open input or output file");
@@ -50,7 +72,7 @@ int main(int argc, char** argv) {
     int first;
     long long families = 0;
     while (input >> first) {
-        Search search{{}, {}, representatives, ten ? 10 : 9};
+        Search search{{}, {}, representatives, support_size};
         for (int i = 0; i < 13; ++i) {
             int cycle = first;
             if (i && !(input >> cycle)) throw std::runtime_error("incomplete cycle masks");
