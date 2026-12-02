@@ -331,6 +331,27 @@ All completions passed the ten-edge witness check. The six triangles contain eig
 
 With fourteen active vertices A there is one isolate u. The seven exterior triangles through u pair up A in a perfect matching. The other twelve exterior triangles lie in A, avoid the matching edges and use 36 distinct pairs. They must cover at least ten points. On nine points their 36 pairs would exhaust every pair, whereas a matching of seven pairs allows at most seven points with no matched pair among them.
 
+### Fourteen active points and the cut bound
+
+Every cut of the residual graph G has at most **32 crossing edges** at this boundary. Give each single triple weight one and each double triple weight two. Each residual pair has total weight three, and all pairs of these triples are residual. A triangle contributes at most two crossing edges. For a cut of size b this gives
+
+    3b ≤ 2(20 + 2 · 14) = 96.
+
+Let S be the union of the twelve wholly active exterior triangles and T the other active vertices. Each point of T has residual degree twelve, since the only missing neighbor among the other thirteen active points is its partner in the exterior matching. If S has ten points, T has four. The cut around T has size at least 4 · 12 − 2 · 6 = 36. This excludes ten points.
+
+For eleven support points, T has three points. Its induced graph is a triangle or a two-edge path, according as the exterior matching has zero or one edge within T. The cut then has size 30 or 32. Respectively three or one support points have a matching partner in T. After relabeling, this fixes every edge of G incident to T. When there are three partners across the cut they can be permuted together with their corresponding points of T.
+
+It remains to generate the graph H induced by S. For a support vertex v let r be its number of neighbors in T (two or three) and d its degree in H. The residual degree d+r is even and at least four. Indeed the complement consists of edge-disjoint triangles, and every residual edge has at least two distinct common neighbors, as proved above. Moving v across the cut changes its size from b to b+d−r, so d ≤ r+32−b. The sum of the degrees in H is twice the number of its edges, which is 48 minus the cut size and the number of edges in T.
+
+Enumerate these degree lists in increasing order within each of the two groups defined by r. Complete the rows of H one at a time, choosing all subsets of later vertices that give the required row degree and respect their remaining capacities. After each row, identify partial graphs only under permutations preserving r, the target degrees, and the set of completed vertices. Such permutations extend over T and preserve all possible subsequent completions. Restore the edges through T, apply the two-common-neighbor test, and identify isomorphic residual graphs. The generator allows every genuine coloring. Reversing the degree order within each group produced the same two canonical graph lists.
+
+| Cut size | Candidate residual classes |
+| ---: | ---: |
+| 30 | 31,774 |
+| 32 | 232 |
+
+Their union contains **32,006** classes. Local deductions ruled out 15,340. A further 767 admitted no exterior completion after the local checks. For the other 15,899 graphs, all **634,952** exterior completions after symmetry reduction passed the ten-edge check, including 576 requiring branching on matching choices. Thus at twenty singly closed triples and fourteen active vertices the twelve wholly active exterior triangles in a counterexample must cover **at least twelve points**. [Graph generator](steiner_fourteen_support11.cpp) · [Witness checker](steiner_exteriors15.cpp)
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -432,4 +453,10 @@ for n in 11 12 13; do
     /tmp/wild-nine-support20 "/tmp/wild-supports-$n.txt" "/tmp/wild-graphs-$n.txt" --support-size "$n"
     /tmp/wild-exteriors15 "/tmp/wild-graphs-$n.txt" --proper-symmetry
 done
+c++ -O3 -std=c++17 steiner_fourteen_support11.cpp -o /tmp/wild-fourteen-support11
+for cut in 30 32; do
+    /tmp/wild-fourteen-support11 "$cut" "/tmp/wild-fourteen-cut-$cut.txt"
+done
+LC_ALL=C sort -u /tmp/wild-fourteen-cut-30.txt /tmp/wild-fourteen-cut-32.txt > /tmp/wild-fourteen-support11.txt
+/tmp/wild-exteriors15 /tmp/wild-fourteen-support11.txt --proper-symmetry
 ```

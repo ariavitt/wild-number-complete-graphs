@@ -97,4 +97,11 @@ for n in 11 12 13; do
     test "$(wc -l < "$work/graphs-$n.txt" | tr -d ' ')" = "$classes"
     "$work/steiner_exteriors15" "$work/graphs-$n.txt" --proper-symmetry
 done
+c++ -O3 -std=c++17 steiner_fourteen_support11.cpp -o "$work/steiner_fourteen_support11"
+for cut in 30 32; do
+    "$work/steiner_fourteen_support11" "$cut" "$work/fourteen-cut-$cut.txt"
+done
+LC_ALL=C sort -u "$work/fourteen-cut-30.txt" "$work/fourteen-cut-32.txt" > "$work/fourteen-support11.txt"
+test "$(wc -l < "$work/fourteen-support11.txt" | tr -d ' ')" = 32006
+"$work/steiner_exteriors15" "$work/fourteen-support11.txt" --proper-symmetry
 python3 verify.py
