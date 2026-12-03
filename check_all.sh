@@ -110,4 +110,12 @@ done
 LC_ALL=C sort -u "$work/fourteen-cut-22.txt" "$work/fourteen-cut-24.txt" > "$work/fourteen-support12.txt"
 test "$(wc -l < "$work/fourteen-support12.txt" | tr -d ' ')" = 8712100
 "$work/steiner_exteriors15" "$work/fourteen-support12.txt" --proper-symmetry
+c++ -O3 -std=c++17 steiner_high_support13.cpp -o "$work/high-support13"
+for core in four three-01 three-12 three; do
+    python3 check_steiner_high_support13.py "$work/incidence-$core.txt" --core "$core"
+    "$work/high-support13" "$core" "$work/incidence-$core.txt" "$work/high-graphs-$core.txt"
+done
+LC_ALL=C sort -u "$work"/high-graphs-*.txt > "$work/high-support13.txt"
+test "$(wc -l < "$work/high-support13.txt" | tr -d ' ')" = 4478555
+"$work/steiner_exteriors15" "$work/high-support13.txt" --proper-symmetry
 python3 verify.py

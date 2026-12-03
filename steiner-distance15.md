@@ -375,6 +375,29 @@ A second enumeration deletes a vertex of maximum degree k from H. The remaining 
 
 The two lists are disjoint: x and y are the only degree-twelve vertices, and their adjacency distinguishes the two cuts. Across both lists, all **51,038,474** exterior completions visited after symmetry reduction passed the ten-edge witness check. The remaining classes in each row had local options but no exterior completion after the deductions. For a counterexample on fourteen active vertices at h = 20, the twelve wholly active exterior triangles must therefore cover **thirteen or fourteen points**. In particular at most one of the fourteen active vertices can have residual degree twelve. [Residual enumeration](steiner_fourteen_support11.cpp) · [Witness checker](steiner_exteriors15.cpp)
 
+#### Thirteen support points and vertices of degree ten
+
+Let z be the unique active point outside the union of the twelve wholly active exterior triangles. It has residual degree twelve. A support point on exactly j of these triangles has degree 12−2j, after removing its matching edge and two incident edges for each triangle. The minimum active degree is four, so 1 ≤ j ≤ 4. If k points have degree ten, the 36 triangle incidences satisfy 36 ≤ k + 4(13−k), hence k ≤ 5.
+
+**Five degree-ten points are impossible.** Pick z and any four of the five. Their degree sum is 52. The cut bound 32 forces at least ten internal edges, so the five points form a clique and their cut has size 32. Varying the omitted point gives a clique on z and all five degree-ten points. Its cut also has size 32, since its degree sum is 62 and it contains fifteen edges. Among the remaining eight active points there is exactly one edge ab, since 48−32−15 = 1. At a cut of size 32 every single and double triple crosses the cut: their total weight is 48 and the weighted crossing count is 96. Any single or double through ab must therefore have its third vertex in the six-point clique. For each of its five degree-ten points there is also a size-32 cut putting that point on the same side as a and b, which forbids it as the third vertex. Only z remains, whereas ab needs at least two distinct third vertices.
+
+**Exactly four or three degree-ten points.** Use z and all the degree-ten points as one shore, called the core. With four such points the preceding degree-sum argument forces a five-clique. With three, the core has degree sum 42 and at least five of its six possible edges. The sole missing pair, if present, either touches z or joins two degree-ten points. This gives the following exhaustive cases.
+
+| Degree-ten points | Missing pair in the core | Cut | Incidence patterns up to symmetry | Candidate graph classes |
+| ---: | --- | ---: | ---: | ---: |
+| 4 | None | 32 | 394 | 53,493 |
+| 3 | Touches z | 32 | 19 | 289,620 |
+| 3 | Joins two degree-ten points | 32 | 55 | 664,438 |
+| 3 | None | 30 | 57 | 3,471,004 |
+
+For each core vertex, choose the missing edges to the opposite shore to reach its prescribed degree. Sorting the opposite vertices' incidence masks after each choice identifies permutations of those vertices. Finally identify core permutations that preserve the degrees and the missing pair. Complete the graph on the opposite shore row by row to reach 48 edges in total. Its vertices must have even residual degree d between four and eight. If such a vertex has c core neighbors, moving it into the core changes the cut by d−2c, so the new cut must still be at most 32. Unprocessed vertices with identical partial rows are interchangeable. At a size-32 cut each opposite-shore edge needs at least two common neighbors in the core.
+
+For a size-30 cut the total weight of triples contained in either shore is exactly three, since each crossing triple contributes two crossing incidences and 3 · 30 = 90. An opposite-shore edge with zero or one common core neighbor requires at least three or one units, respectively, of internal triangle weight through it. Sum these lower bounds over such edges and discard a sum above nine, since each internal triangle contributes to three edges. Also consider an opposite-shore vertex with d > 2c. Moving it into the core yields a size-32 cut by parity. Every originally internal triple must therefore contain this vertex and lie on its original shore. If there are two such vertices they must be adjacent. Three would require all three units of weight on the same triple, whose maximum weight is two. These deductions and the two-common-neighbor condition are necessary for every genuine coloring. [Incidence enumeration](check_steiner_high_support13.py) · [Graph completion](steiner_high_support13.cpp)
+
+The four lists contain **4,478,555** distinct canonical residual graphs in total. Local deductions excluded 1,425,500. Exactly 2,138,610 admitted local matchings and exterior completions. All **20,689,342** exterior completions visited after symmetry reduction passed the ten-edge connectivity check. Thus **at most two support vertices can belong to just one of the twelve triangles** in a counterexample with thirteen support points and fourteen active vertices. [Witness checker](steiner_exteriors15.cpp)
+
+For the next case of exactly two such vertices, write nⱼ for the number lying on exactly j triangles. Counting vertices and incidences gives (n₁,n₂,n₃,n₄) = (2,t,10−2t,t+1) with 0 ≤ t ≤ 5.
+
 ## Consequence for K₁₆
 
 Deleting any vertex from a K₁₆ counterexample gives a K₁₅ counterexample. A ten-edge witness after deletion still connects each color when the vertex returns as a leaf of that color. At each deleted vertex at least twenty triples must therefore be singly closed. Restoring the vertex gives a four-set closed by the same colors. Counting each singly closed four-set at its four vertices gives at least **16 · 20 / 4 = 80**.
@@ -487,4 +510,11 @@ for cut in 22 24; do
 done
 LC_ALL=C sort -u /tmp/wild-fourteen-cut-22.txt /tmp/wild-fourteen-cut-24.txt > /tmp/wild-fourteen-support12.txt
 /tmp/wild-exteriors15 /tmp/wild-fourteen-support12.txt --proper-symmetry
+c++ -O3 -std=c++17 steiner_high_support13.cpp -o /tmp/wild-high-support13
+for core in four three-01 three-12 three; do
+    python3 check_steiner_high_support13.py "/tmp/wild-incidence-$core.txt" --core "$core"
+    /tmp/wild-high-support13 "$core" "/tmp/wild-incidence-$core.txt" "/tmp/wild-high-graphs-$core.txt"
+done
+LC_ALL=C sort -u /tmp/wild-high-graphs-four.txt /tmp/wild-high-graphs-three*.txt > /tmp/wild-high-support13.txt
+/tmp/wild-exteriors15 /tmp/wild-high-support13.txt --proper-symmetry
 ```
