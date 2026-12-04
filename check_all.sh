@@ -118,4 +118,14 @@ done
 LC_ALL=C sort -u "$work"/high-graphs-*.txt > "$work/high-support13.txt"
 test "$(wc -l < "$work/high-support13.txt" | tr -d ' ')" = 4478555
 "$work/steiner_exteriors15" "$work/high-support13.txt" --proper-symmetry
+for t in 0 4 5; do
+    case "$t" in
+        0) classes=537622 ;;
+        4) classes=2669890 ;;
+        5) classes=59446 ;;
+    esac
+    "$work/steiner_fourteen_support11" --two-ten "$t" "$work/two-ten-$t.txt"
+    test "$(wc -l < "$work/two-ten-$t.txt" | tr -d ' ')" = "$classes"
+    "$work/steiner_exteriors15" "$work/two-ten-$t.txt" --proper-symmetry
+done
 python3 verify.py

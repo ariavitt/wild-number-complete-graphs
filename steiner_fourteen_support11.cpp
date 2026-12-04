@@ -1,4 +1,4 @@
-// Fourteen active vertices, with twelve exterior triangles on eleven or twelve of them.
+// Fourteen active vertices with a prescribed support for the twelve exterior triangles.
 #include "steiner_canonical_row.h"
 #include <fstream>
 #include <functional>
@@ -11,6 +11,7 @@ struct Search {
     int size;
     int matched_across;  // Support points whose matching partners are outside.
     int cut;
+    int twice;  // Number of support points on exactly two exterior triangles, for size 13.
     Row degree{};
     std::set<Row> graphs;
 
@@ -48,6 +49,20 @@ struct Search {
         for (int u = 0; u < 14; ++u)
             for (int v = 0; v < u; ++v)
                 if ((graph[u] & (1 << v)) && pop(graph[u] & graph[v]) < 2) return;
+        if (size == 13) {
+            // A degree-four point off the leave has two different perfect
+            // matchings on its neighborhood, one from singles and one from doubles.
+            for (int i = 0; i < 14; ++i) {
+                int neighbors = graph[i];
+                if (pop(neighbors) != 4) continue;
+                int a = vertex(neighbors);
+                bool cycle = false;
+                for (int b = neighbors ^ (1<<a); b; b &= b-1)
+                    if (pop(graph[a] & graph[vertex(b)] & neighbors) == 2) cycle = true;
+                if (!cycle) return;
+            }
+            if (oversized_cut(inside, 0, (1<<size)-1, cut)) return;
+        }
         graphs.insert(canonical_row(graph));
     }
 
@@ -72,11 +87,38 @@ struct Search {
         return true;
     }
 
+    // With four remaining vertices there are at most six undecided edges.
+    // Complete them directly; finish() identifies isomorphic outputs.
+    void finish_tail(Row& graph, int u) {
+        if (u == size) {
+            finish(graph);
+            return;
+        }
+        int free = 0;
+        for (int v = u+1; v < size; ++v)
+            if (pop(graph[v]) < degree[v]) free |= 1<<v;
+        int need = degree[u]-pop(graph[u]);
+        for (int m = free;; m = (m-1)&free) {
+            if (pop(m) == need) {
+                graph[u] |= m;
+                for (int b = m; b; b &= b-1) graph[vertex(b)] |= 1<<u;
+                finish_tail(graph, u+1);
+                for (int b = m; b; b &= b-1) graph[vertex(b)] ^= 1<<u;
+                graph[u] ^= m;
+            }
+            if (!m) break;
+        }
+    }
+
     // Keep one partial graph under permutations preserving target degrees,
     // outside degrees, and the prefix of vertices whose rows are complete.
-    void generate() {
-        std::set<Row> layer{Row{}};
-        for (int u = 0; u < size && !layer.empty(); ++u) {
+    void generate(const Row& initial = {}, int start = 0) {
+        std::set<Row> layer{initial};
+        for (int u = start; u < size && !layer.empty(); ++u) {
+            if (size == 13 && size-u <= 4) {
+                for (Row graph : layer) finish_tail(graph, u);
+                return;
+            }
             Row cells{};
             int count = 0;
             for (int v = 0; v < size; ++v) {
@@ -95,15 +137,44 @@ struct Search {
                         Row g = partial;
                         g[u] |= m;
                         for (int bits = m; bits; bits &= bits-1) g[vertex(bits)] |= 1 << u;
-                        if (size != 12 || graphical_tail(g, u+1))
+                        if (size < 12 || graphical_tail(g, u+1))
                             next.insert(canonical_row(g, cells, count));
                     }
                     if (!m) break;
                 }
             }
+            // After a whole degree group is complete, its vertices cannot be
+            // exchanged with any remaining group. Process each prefix separately.
+            if (size == 13 && u+1 < size &&
+                (u+1 == matched_across || degree[u+1] != degree[u])) {
+                for (const Row& prefix : next) generate(prefix, u+1);
+                return;
+            }
             layer.swap(next);
         }
         for (const Row& g : layer) finish(g);
+    }
+
+    void thirteen_point_profile() {
+        Row targets{};
+        int n = 0;
+        auto append = [&](int d, int count) {
+            while (count-- > 0) targets[n++] = d;
+        };
+        append(10, 2);
+        append(8, twice);
+        append(6, 10-2*twice);
+        append(4, twice+1);
+        // The unique nonneighbor of the outside point can have any degree
+        // in the profile. The other support points all see the outside point.
+        for (int p = 0; p < size; ++p) {
+            if (p && targets[p] == targets[p-1]) continue;
+            degree[0] = targets[p];
+            int next = 1;
+            for (int i = 0; i < size; ++i)
+                if (i != p) degree[next++] = targets[i]-1;
+            generate();
+        }
     }
 
     void degrees(int v, int left) {
@@ -124,23 +195,35 @@ struct Search {
 };
 
 int main(int argc, char** argv) {
-    if (argc != 3) throw std::runtime_error("expected cut size and output file");
-    const std::string value = argv[1];
-    if (value != "22" && value != "24" && value != "30" && value != "32")
-        throw std::runtime_error("invalid cut size");
-    int cut = std::stoi(value);
-    int size = cut <= 24 ? 12 : 11;
-    int outside = 14-size;
-    int outside_edges = (12*outside-cut)/2;
-    int matched_across = size*outside-cut;
-    Search search{size, matched_across, cut, {}, {}};
-    search.degrees(0, 2*(48-cut-outside_edges));
-    std::ofstream out(argv[2]);
+    Search search{};
+    if (argc == 4 && std::string(argv[1]) == "--two-ten") {
+        const std::string profile = argv[2];
+        if (profile.size() != 1 || profile[0] < '0' || profile[0] > '5')
+            throw std::runtime_error("expected a profile from 0 through 5");
+        search.size = 13;
+        search.cut = 12;
+        search.matched_across = 1;
+        search.twice = std::stoi(profile);
+        search.thirteen_point_profile();
+    } else if (argc == 3) {
+        const std::string value = argv[1];
+        if (value != "22" && value != "24" && value != "30" && value != "32")
+            throw std::runtime_error("invalid cut size");
+        search.cut = std::stoi(value);
+        search.size = search.cut <= 24 ? 12 : 11;
+        int outside = 14-search.size;
+        int outside_edges = (12*outside-search.cut)/2;
+        search.matched_across = search.size*outside-search.cut;
+        search.degrees(0, 2*(48-search.cut-outside_edges));
+    } else {
+        throw std::runtime_error("expected cut and output file or --two-ten profile output");
+    }
+    std::ofstream out(argv[argc-1]);
     for (const Row& g : search.graphs) {
         for (int i=0; i<14; ++i) out << (i ? " " : "") << g[i];
         out << '\n';
     }
     out.close();
     if (!out) throw std::runtime_error("failed to write graphs");
-    std::cout << "Cut " << cut << ": " << search.graphs.size() << " residual classes\n";
+    std::cout << "Cut " << search.cut << ": " << search.graphs.size() << " residual classes\n";
 }
