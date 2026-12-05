@@ -404,15 +404,18 @@ For a fixed t, the residual graph on the fourteen active points has one vertex z
 
 There is a useful local test at a degree-four vertex v. If v were on the six-cycle leave, two incident pairs would each have to occur in three singles, and its other two pairs would each occur in one single. This would give four singles through v, by counting incident pairs. But at most one single can use both leave pairs, so at least five different singles would be needed. Hence v lies off the leave. Its four neighbors are paired once by the doubles through v and once by the singles. The two perfect matchings share no edge, since the same triangle cannot be both a single and a double. Their union is a four-cycle in the graph induced by the neighbors. The generator checks this condition, at least two common neighbors for each residual edge, and the upper bound 32 for every cut.
 
-For t=5 a second enumeration reproduced the canonical graph list. Delete z and the two degree-ten vertices. If those three span e edges, the remaining eleven-point graph has 16+e edges, where e is 1, 2 or 3 because z misses only one active neighbor. Enumerate the eleven-point graphs with these edge counts and degrees from one to eight using geng. A remaining degree at most four identifies a vertex of original degree four; a remaining degree at least five identifies original degree eight. Require five of the latter. Try all internal graphs on the three deleted vertices up to exchange of the degree-ten pair. Restore all cross edges meeting the prescribed degrees. This cross-check tested the degree-four condition by counting distinct perfect matchings and the cut bound by enumerating all cuts with one fixed vertex on a chosen side. [nauty and Traces](https://pallini.di.uniroma1.it/)
+For t=0 and t=5 a second enumeration reproduced both canonical graph lists byte for byte. Delete z and the two degree-ten vertices. If those three span e edges, the remaining eleven-point graph has 16+e edges, where e is 1, 2 or 3 because z misses only one active neighbor. Enumerate the eleven-point graphs with these edge counts and degrees from one to eight using geng. For t=5, a remaining degree at most four identifies a vertex of original degree four, and a remaining degree at least five identifies original degree eight. Require five of the latter. For t=0, try every choice of the unique degree-four point among the eleven and give the other ten target degree six. In either case the difference between a vertex’s target and remaining degrees gives its cross degree. Try all internal graphs on the three deleted vertices up to exchange of the degree-ten pair. Restore all cross edges meeting the prescribed degrees. This cross-check tested the degree-four condition by counting distinct perfect matchings and the cut bound by enumerating all cuts with one fixed vertex on a chosen side. [nauty and Traces](https://pallini.di.uniroma1.it/)
 
 | t | Support multiplicities (n₁,n₂,n₃,n₄) | Residual classes | Excluded locally | Admit completions | Completions checked | Required branching |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
 | 0 | (2,0,10,1) | 537,622 | 236,130 | 93,043 | 401,576 | 0 |
+| 1 | (2,1,8,2) | 7,466,977 | 2,865,630 | 1,792,523 | 9,156,865 | 0 |
+| 2 | (2,2,6,3) | 20,182,101 | 6,577,561 | 6,591,727 | 39,220,655 | 0 |
+| 3 | (2,3,4,4) | 14,626,297 | 3,995,456 | 6,245,784 | 43,290,169 | 0 |
 | 4 | (2,4,2,5) | 2,669,890 | 625,243 | 1,421,552 | 11,696,189 | 0 |
 | 5 | (2,5,0,6) | 59,446 | 12,461 | 37,549 | 380,378 | 0 |
 
-Every exterior completion counted in the table passed the ten-edge connectivity check after symmetry reduction. The remaining classes in each row had local matching options but no exterior completion after the deductions. This excludes the profiles t = 0, 4 and 5 for two degree-ten vertices. [Degree-profile enumeration](steiner_fourteen_support11.cpp) · [Witness checker](steiner_exteriors15.cpp)
+Every exterior completion counted in the table passed the ten-edge connectivity check after symmetry reduction. The remaining classes in each row had local matching options but no exterior completion after the deductions. This excludes all six profiles for two degree-ten vertices. Thus on thirteen support points at most one can occur in just one of the twelve triangles in a counterexample. [Degree-profile enumeration](steiner_fourteen_support11.cpp) · [Witness checker](steiner_exteriors15.cpp)
 
 ## Consequence for K₁₆
 
@@ -533,7 +536,7 @@ for core in four three-01 three-12 three; do
 done
 LC_ALL=C sort -u /tmp/wild-high-graphs-four.txt /tmp/wild-high-graphs-three*.txt > /tmp/wild-high-support13.txt
 /tmp/wild-exteriors15 /tmp/wild-high-support13.txt --proper-symmetry
-for t in 0 4 5; do
+for t in 0 1 2 3 4 5; do
     /tmp/wild-fourteen-support11 --two-ten "$t" "/tmp/wild-two-ten-$t.txt"
     /tmp/wild-exteriors15 "/tmp/wild-two-ten-$t.txt" --proper-symmetry
 done

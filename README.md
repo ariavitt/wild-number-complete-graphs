@@ -1,11 +1,12 @@
 # Wild number for complete graphs K₁₃–K₁₆
 
-| Graphs | Result in the manuscripts |
+| Graphs | Status |
 | --- | --- |
 | K₁₃, K₁₄ | For each minimum proper coloring, the minimum size of the common edge set is 9. |
-| K₁₅, K₁₆ | For each such coloring the minimum lies between 10 and 11. For several classes of colorings the manuscripts establish the exact value 10. |
+| K₁₅ | For each such coloring the minimum lies between 10 and 11. For several classes of colorings the manuscripts establish the exact value 10. |
+| K₁₆ | NOELOO6 reports a computer-assisted proof of the exact value 10 for every minimum proper coloring. |
 
-These are research manuscripts without external peer review. The question of ten edges for arbitrary coloring of K₁₅ and K₁₆ remains open in this project.
+The manuscripts in this repository have no external peer review. The unrestricted K₁₅ case remains open in the sources checked on December 5, 2026. The external K₁₆ argument combines Lean reductions with exhaustive C++ searches and a written justification. Its singleton vertex can be chosen freely, while K₁₅ requires a prescribed singleton. [External K₁₆ proof and replay](https://github.com/NOELOO6/wild-number/blob/94729409d8ef452d4998e4e6e83ae3c95839bf37/cases/k16/rainbow-six/exact.md) · [K₁₅ status](https://github.com/NOELOO6/wild-number/blob/94729409d8ef452d4998e4e6e83ae3c95839bf37/cases/k15/README.md)
 
 To reproduce the calculations, run `./check_all.sh` on macOS or Linux with Python 3.9+, C and C++17 compilers. The script checks numerical bounds, witness archives, exhaustive enumerations and the SAT certificate of branch 364. The general counting argument for K₁₃ and K₁₄ is given in the [manuscript](proof-k13-k14.md).
 
@@ -45,7 +46,7 @@ Additionally, for branch #365, the base formula obtained by the command `python3
 
 ## Continuation for K₁₅ and K₁₆
 
-For any minimum proper coloring, 11 edges are sufficient. For cyclic colorings of K₁₅ and their extensions on K₁₆, ten is sufficient. For an arbitrary coloring, it remains to establish whether ten suffice. From the project directory, run `python3 bound15.py` to check the probabilistic estimate and `python3 k15.py` to check all cyclic witnesses. [Manuscript](proof-k15-k16.md) · [Archive of witnesses](k15-witnesses.json)
+For any minimum proper coloring, 11 edges are sufficient. For cyclic colorings of K₁₅ and their extensions on K₁₆, ten is sufficient. For an arbitrary minimum proper coloring of K₁₅, it remains to establish whether ten suffice. From the project directory, run `python3 bound15.py` to check the probabilistic estimate and `python3 k15.py` to check all cyclic witnesses. [Manuscript](proof-k15-k16.md) · [Archive of witnesses](k15-witnesses.json)
 
 For a given coloring, the `python3 construct15.py colors.json` command finds 11 edges and checks the connectivity of each of the 15 colors. The file must contain a JSON array of 15 lists of edges (pairs of integers with vertices numbered starting from zero). [Constructive search](construct15.py)
 
@@ -79,4 +80,4 @@ For one explicit coloring, it is also verified that even exact probabilities of 
 
 NOELOO6’s bound for layouts clearing all two-triple cuts gives a separate reduction of the K₁₅ counterexample search to five profiles with a single isolated triple. All five now have checked examples requiring two exchanges from a designated starting layout. [Five-profile reduction, examples and SAT constraints](rooted-search15.md)
 
-A ten-edge witness exists for every minimum proper coloring of K₁₅ with at most nineteen singly closed triples. With exactly twenty, a counterexample would require a six-cycle leave with at least four singly closed triples of consecutive cycle vertices. Its residual graph must use fourteen or fifteen vertices. With exactly fourteen, the twelve exterior triples entirely on those vertices must together use at least thirteen of them. If they use exactly thirteen, at most two of those points can belong to just one of the twelve triples. Any counterexample on K₁₆ needs at least 80 singly closed four-sets. Within 27 changed edges of any Steiner coloring, at least 203 five-triple partitions work. [Proof, catalog and replay commands](steiner-distance15.md)
+A ten-edge witness exists for every minimum proper coloring of K₁₅ with at most nineteen singly closed triples. With exactly twenty, a counterexample would require a six-cycle leave with at least four singly closed triples of consecutive cycle vertices. Its residual graph must use fourteen or fifteen vertices. With exactly fourteen, the twelve exterior triples entirely on those vertices must together use at least thirteen of them. If they use exactly thirteen, at most one of those points can belong to just one of the twelve triples. The manuscript also gives the earlier necessary bound of 80 singly closed four-sets for a hypothetical K₁₆ counterexample. Within 27 changed edges of any Steiner coloring, at least 203 five-triple partitions work. [Proof, catalog and replay commands](steiner-distance15.md)

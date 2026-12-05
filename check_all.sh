@@ -118,9 +118,12 @@ done
 LC_ALL=C sort -u "$work"/high-graphs-*.txt > "$work/high-support13.txt"
 test "$(wc -l < "$work/high-support13.txt" | tr -d ' ')" = 4478555
 "$work/steiner_exteriors15" "$work/high-support13.txt" --proper-symmetry
-for t in 0 4 5; do
+for t in 0 1 2 3 4 5; do
     case "$t" in
         0) classes=537622 ;;
+        1) classes=7466977 ;;
+        2) classes=20182101 ;;
+        3) classes=14626297 ;;
         4) classes=2669890 ;;
         5) classes=59446 ;;
     esac
